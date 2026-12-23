@@ -62,9 +62,9 @@ const indexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout title="Search - Cybersecurity Portfolio" description="Search across all projects, blog posts, talks, and certificates.">
-  <div class="wrap">
+  <div class="wrap split">
     <PageHead title="Search" />
-    <div class="measure">
+    <div>
       <input id="search-input" type="search" placeholder="Search projects, posts and talks" autofocus aria-label="Search" />
       <div class="filter" id="type-filters">
         {[['all', 'Everything'], ['project', 'Projects'], ['blog', 'Posts'], ['talk', 'Talks'], ['certificate', 'Certificates'], ['competition', 'Competitions']].map(([t, label]) => (

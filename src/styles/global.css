@@ -20,7 +20,8 @@
 /* ── Base ───────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; color-scheme: dark; }
+/* Text grows a little on big screens: 16px on a small laptop, 18px at 1920 */
+html { scroll-behavior: smooth; color-scheme: dark; font-size: clamp(1rem, .69rem + .361vw, 1.25rem); }
 
 body {
   background-color: var(--color-bg);
@@ -44,13 +45,19 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
 
 /* ── Page frame ─────────────────────────────────────────────── */
-.wrap { max-width: 68rem; margin-inline: auto; padding: 3.5rem 1.25rem 0; }
-.measure { max-width: 48rem; }
-@media (min-width: 40rem) { .wrap { padding-inline: 2rem; } }
-@media (min-width: 64rem) { .wrap { padding-top: 5rem; } }
+:root { --gutter: clamp(1.25rem, 4.5vw, 6rem); --panel: clamp(19rem, 25vw, 27rem); }
+.frame-x { width: 100%; max-width: 128rem; margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: 128rem; margin-inline: auto; padding: 3rem var(--gutter) 0; }
+
+/* Title stays on the left while the content fills the right */
+@media (min-width: 64rem) {
+  .wrap { padding-top: 4rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); column-gap: clamp(3rem, 8vw, 10rem); align-items: start; }
+  .split > .page-head { position: sticky; top: 7rem; margin-bottom: 0; }
+}
 
 .page-head { margin-bottom: 3rem; max-width: 42rem; }
-.page-head h1 { font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem); line-height: 1.15; font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
+.page-head h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); line-height: 1.15; font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
 .page-head > p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
 
 .section { margin-top: 3.5rem; }
@@ -60,6 +67,13 @@ body {
 .rows > li > :is(a, div, button) { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); width: 100%; text-align: left; padding-block: .7rem; line-height: 1.45; }
 .rows.dated > li > :is(a, div, button) { grid-template-columns: 5.5rem minmax(0, 1fr); }
 .rows > li[hidden] { display: none; }
+/* Wide screens: title and note share one line, so rows run across the page */
+@media (min-width: 80rem) {
+  .rows.across .cells { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 2rem; }
+  .rows.across > li { border-top: 1px solid var(--color-border); }
+  .rows.across > li:last-child { border-bottom: 1px solid var(--color-border); }
+  .rows.across .note { font-size: 1rem; width: fit-content; }
+}
 .rows button { cursor: zoom-in; }
 .rows .year { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .rows .title { display: block; width: fit-content; transition: color .15s; }
@@ -69,7 +83,7 @@ body {
 /* List with the profiler beside it */
 .with-profiler { display: grid; }
 @media (min-width: 64rem) {
-  .with-profiler { grid-template-columns: minmax(0, 36rem) 19rem; justify-content: space-between; column-gap: 5rem; }
+  .with-profiler { grid-template-columns: minmax(0, 1fr) var(--panel); column-gap: clamp(4rem, 8vw, 10rem); }
   .with-profiler > .side > * { position: sticky; top: 6rem; }
 }
 

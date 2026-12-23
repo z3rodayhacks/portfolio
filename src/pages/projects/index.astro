@@ -21,16 +21,16 @@ const targets: Target[] = projects.map(({ id, data }) => ({
 
 <BaseLayout title="Projects - Cybersecurity Portfolio" description="Security research projects, tools, and explorations in offensive and defensive security.">
   <div class="wrap">
-    <PageHead title="Projects" intro="Security research, tools and experiments. Everything here is for education or authorised security work." />
     <div class="with-profiler">
       <div>
+        <PageHead title="Projects" intro="Security research, tools and experiments. Everything here is for education or authorised security work." />
         <TagFilter items={projects} baseUrl="/projects" />
-        <ul class="rows">
+        <ul class="rows across">
           {projects.map(({ id, data }) => (
             <li data-tags={JSON.stringify(data.tags)}>
               <a href={`/projects/${id}`} data-target={id}>
                 <span class="year">{data.date?.slice(0, 4)}</span>
-                <span>
+                <span class="cells">
                   <span class="title" data-row-end>{data.title}</span>
                   <span class="note">{data.summary ?? data.category}</span>
                 </span>

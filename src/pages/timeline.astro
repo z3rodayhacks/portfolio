@@ -10,9 +10,9 @@ const month = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 's
 ---
 
 <BaseLayout title="Timeline - Cybersecurity Portfolio" description="My journey through cybersecurity - career milestones, education, achievements, and projects.">
-  <div class="wrap">
+  <div class="wrap split">
     <PageHead title="Timeline" intro="Jobs, wins, talks and certificates in order." />
-    <div class="measure">
+    <div>
       {years.map(([year, list]) => (
         <section class="section">
           <h2>{year}</h2>

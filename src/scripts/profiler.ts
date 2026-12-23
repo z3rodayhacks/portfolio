@@ -27,7 +27,10 @@ function place() {
   trace.classList.toggle('on', visible);
   if (!visible) return;
 
-  const x1 = Math.round(from.right) + 12;
+  // On wide screens the note sits beside the title, so start after whichever ends last
+  const note = anchor.parentElement?.querySelector('.note')?.getBoundingClientRect();
+  const right = note && note.top < from.bottom - 4 ? Math.max(from.right, note.right) : from.right;
+  const x1 = Math.round(right) + 12;
   const x2 = Math.round(to.left);
   const y2 = Math.round(to.top + to.height / 2) + 0.5;
   // Runs flat out of the row, then slants into the frame

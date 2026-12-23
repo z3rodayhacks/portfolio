@@ -9,9 +9,9 @@ const posts = sortByDate(await getCollection('blog', ({ data }) => !data.draft))
 ---
 
 <BaseLayout title="Blog - Cybersecurity Portfolio" description="Security research articles, tutorials, vulnerability writeups, and CTF solutions.">
-  <div class="wrap">
+  <div class="wrap split">
     <PageHead title="Blog" intro="Notes on Tor, low-level programming and life in security." />
-    <div class="measure">
+    <div>
       <TagFilter items={posts} baseUrl="/blog" />
       <ul class="rows dated">
         {posts.map(({ id, data }) => (

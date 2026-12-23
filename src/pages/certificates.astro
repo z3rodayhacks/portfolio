@@ -22,11 +22,11 @@ const targets: Target[] = certs.map(({ id, data }) => ({
 
 <BaseLayout title="Certificates - Cybersecurity Portfolio" description="Professional certifications, courses, and credentials in cybersecurity.">
   <div class="wrap">
-    <PageHead title="Certificates" intro="Certifications and completed courses. Select one to see the certificate." />
     <div class="with-profiler contain">
       <div>
+        <PageHead title="Certificates" intro="Certifications and completed courses. Select one to see the certificate." />
         <TagFilter items={certs} baseUrl="/certificates" />
-        <ul class="rows" data-gallery>
+        <ul class="rows across" data-gallery>
           {certs.map(({ id, data }) => {
             const Row = data.thumbnail ? 'button' : 'div';
             const open = data.thumbnail ? { type: 'button', 'data-full': data.thumbnail, 'data-alt': `Certificate: ${data.title}, ${data.issuer}`, 'data-caption': data.title } : {};
@@ -34,7 +34,7 @@ const targets: Target[] = certs.map(({ id, data }) => ({
               <li data-tags={JSON.stringify(data.tags)}>
                 <Row data-target={id} {...open}>
                   <span class="year">{data.date.slice(0, 4)}</span>
-                  <span>
+                  <span class="cells">
                     <span class="title" data-row-end>{data.title}</span>
                     <span class="note">{data.issuer}</span>
                   </span>

@@ -38,13 +38,13 @@ const { id, date, title, where, description, result, facts = [], links = [], ima
   article:first-child { border-top: 0; padding-top: 0; }
   .when { color: var(--color-muted); display: flex; gap: 1rem; font-variant-numeric: tabular-nums; }
   .when .first { color: var(--color-accent); }
-  h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--color-text); text-wrap: balance; }
+  h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.4; color: var(--color-text); text-wrap: balance; }
   .where { color: var(--color-muted); font-size: .9375rem; }
-  .text { margin-top: .75rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
+  .text { margin-top: .75rem; max-width: 46rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
   .facts { margin-top: 1rem; }
   .links { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9375rem; }
   @media (min-width: 48rem) {
-    article { grid-template-columns: 8rem minmax(0, 1fr); }
+    article { grid-template-columns: 9rem minmax(0, 1fr); }
     .when { display: block; padding-top: .1rem; }
   }
 </style>

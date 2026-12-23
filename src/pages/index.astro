@@ -60,7 +60,7 @@ const groups = [
   description="Jashwanth Raghav R K is a Cybersecurity Researcher and Security Consultant specialising in malware analysis, penetration testing, and reverse engineering. OWASP SREC Chairman · CTF Player · IEEE Treasurer · Coimbatore, India."
   image="/profile/photo.jpg"
 >
-  <div class="page">
+  <div class="page wrap">
     <div class="intro">
       <h1><span data-anchor="me">Jashwanth Raghav R K</span></h1>
       <p>
@@ -75,12 +75,12 @@ const groups = [
       {groups.map((g) => (
         <section>
           <h2>{g.title}</h2>
-          <ul class="rows">
+          <ul class="rows across">
             {g.rows.map((r) => (
               <li>
                 <a href={r.href} data-target={r.target}>
                   <span class="year">{r.year}</span>
-                  <span>
+                  <span class="cells">
                     <span class="title" data-row-end>{r.title}</span>
                     {r.note && <span class="note">{r.note}</span>}
                   </span>
@@ -96,21 +96,18 @@ const groups = [
 </BaseLayout>
 
 <style>
-  .page {
-    max-width: 68rem; margin: 0 auto; padding: 3.5rem 1.25rem 0;
-    display: grid; gap: 3rem;
-  }
-  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); line-height: 1.1; font-weight: 600; letter-spacing: -.025em; color: var(--color-text); text-wrap: balance; }
-  .intro p { margin-top: 1.25rem; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
+  .page { display: grid; gap: 3rem; }
+  h1 { font-size: clamp(2.25rem, .9rem + 5vw, 6rem); line-height: 1; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+  .intro p { margin-top: 1.5rem; max-width: 36rem; font-size: clamp(1.125rem, 1rem + .3vw, 1.3rem); line-height: 1.55; color: var(--color-muted); text-wrap: pretty; }
 
-  .lists { display: grid; gap: 3.25rem; }
-  h2 { font-size: 1.125rem; font-weight: 600; color: var(--color-text); margin-bottom: .5rem; }
-  .more { display: inline-block; margin: .6rem 0 0 3.5rem; color: var(--color-muted); font-size: .9375rem; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: .3em; transition: color .15s; }
+  .lists { display: grid; gap: 3.5rem; }
+  h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: .75rem; }
+  .more { display: inline-block; margin-top: .9rem; color: var(--color-muted); font-size: .9375rem; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: .3em; transition: color .15s; }
   .more:hover { color: var(--color-accent); }
 
-  @media (min-width: 40rem) { .page { padding-inline: 2rem; } }
+  @media (max-width: 79.99rem) { .more { margin-left: 3.5rem; } }
   @media (min-width: 64rem) {
-    .page { grid-template-columns: minmax(0, 36rem) 19rem; justify-content: space-between; column-gap: 5rem; row-gap: 4.5rem; padding-top: 5rem; }
+    .page { grid-template-columns: minmax(0, 1fr) var(--panel); column-gap: clamp(4rem, 8vw, 10rem); row-gap: clamp(3.5rem, 9vh, 6rem); }
     .side { grid-column: 2; grid-row: 1 / span 2; }
     .side > :global(.profiler) { position: sticky; top: 6rem; }
   }

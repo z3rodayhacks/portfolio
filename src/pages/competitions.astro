@@ -19,9 +19,9 @@ const place = (r?: string) => (r ? PLACE[r] ?? r.replace('Place', 'place') : und
   description="Jashwanth Raghav R K's hackathon wins, CTF results, and cybersecurity competition achievements. Including Israel-India Hackathon winner and multiple CTF podium finishes."
   image="/profile/photo.jpg"
 >
-  <div class="wrap">
+  <div class="wrap split">
     <PageHead title="Competitions" intro="Hackathons and CTFs, mostly with team 0xZ3roDay." />
-    <div class="measure">
+    <div>
       {sorted.map(({ id, data }) => (
         <Entry
           id={id}

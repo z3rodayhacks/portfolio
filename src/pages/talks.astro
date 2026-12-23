@@ -46,9 +46,9 @@ function youtubeId(url: string): string | null {
   image="/profile/photo.jpg"
 >
   <script type="application/ld+json" set:html={JSON.stringify(eventsSchema)} />
-  <div class="wrap">
+  <div class="wrap split">
     <PageHead title="Talks" intro="Workshops, guest lectures and community sessions on security." />
-    <div class="measure">
+    <div>
       {sorted.map(({ id, data }) => {
         const vidId = data.video ? youtubeId(data.video) : null;
         return (

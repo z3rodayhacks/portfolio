@@ -19,9 +19,8 @@ const { title, description, date, tags, thumbnail, github, demo, status, techSta
 ---
 
 <BaseLayout title={`${title} - Projects`} description={description} image={thumbnail}>
-  <article class="wrap">
-    <PageHead title={title} intro={description} />
-    <div class="about">
+  <article class="wrap split">
+    <PageHead title={title} intro={description}>
       <dl class="facts">
         <div><dt>Status</dt><dd>{STATUS[status]}</dd></div>
         {date && <div><dt>Started</dt><dd><time datetime={date}>{formatDate(date)}</time></dd></div>}
@@ -33,19 +32,21 @@ const { title, description, date, tags, thumbnail, github, demo, status, techSta
           </dd></div>
         )}
       </dl>
-    </div>
+    </PageHead>
+    <div>
     {thumbnail && <div class="bracket on shot"><img src={thumbnail} alt={`Screenshot or image of ${title}`} loading="eager" decoding="async" /></div>}
     <div class="prose"><slot /></div>
     <p class="end">
       <a class="link" href="/projects">All projects</a>
       {tags.map((tag) => <a class="link" href={`/projects?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
     </p>
+    </div>
   </article>
 </BaseLayout>
 <style>
-  .about { max-width: 42rem; margin-bottom: 2.5rem; }
+  .facts { margin-top: 2rem; }
   .links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
   .shot { margin: 0 0 3rem; padding: 10px; width: fit-content; max-width: 100%; }
-  .shot img { display: block; max-width: 100%; max-height: 32rem; }
+  .shot img { display: block; max-width: 100%; max-height: 40rem; }
   .end { margin-top: 3.5rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--color-muted); font-size: .9375rem; }
 </style>

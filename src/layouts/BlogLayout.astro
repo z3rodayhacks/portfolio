@@ -17,12 +17,13 @@ const mins = readingTime(body);
 ---
 
 <BaseLayout title={`${title} - Blog`} description={description} image={thumbnail} type="article">
-  <article class="wrap">
+  <article class="wrap split">
     <PageHead title={title}>
       <p>
         <time datetime={date}>{formatDate(date)}</time>{mins > 1 && `, ${mins} min read`}
       </p>
     </PageHead>
+    <div>
     {thumbnail && <img src={thumbnail} alt="" loading="eager" decoding="async" class="cover" />}
     <div class="prose">
       <p>{description}</p>
@@ -32,6 +33,7 @@ const mins = readingTime(body);
       <a class="link" href="/blog">All posts</a>
       {tags.map((tag) => <a class="link" href={`/blog?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
     </p>
+    </div>
   </article>
 </BaseLayout>
 <style>

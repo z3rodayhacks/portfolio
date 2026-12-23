@@ -39,10 +39,11 @@ const skills = [
   description="Jashwanth Raghav R K is a Cybersecurity Researcher and Security Consultant specialising in malware analysis, penetration testing, reverse engineering, and dark web research. OWASP SREC Chairman, IEEE Treasurer, and DCG91422 member based in Coimbatore, India."
   image="/profile/photo.jpg"
 >
-  <div class="wrap">
-    <div class="top">
-      <PageHead title="About" intro="Security consultant, OWASP SREC chairman and Ethical Hacker (Cisco)." />
+  <div class="wrap split">
+    <PageHead title="About" intro="Security consultant, OWASP SREC chairman and Ethical Hacker (Cisco).">
       <div class="photo bracket on"><div><img src="/profile/photo.jpg" alt="Jashwanth Raghav R K" width="415" height="453" /></div></div>
+    </PageHead>
+    <div>
       <div class="bio">
         <p>I'm a Cybersecurity Researcher and Security Consultant with a strong passion for
               understanding how complex systems work and how they can be secured. I enjoy building
@@ -56,9 +57,7 @@ const skills = [
               DCG91422 Member, and IEEE Treasurer.</p>
         <p><a class="link" href="/contact">Get in touch</a></p>
       </div>
-    </div>
 
-    <div class="measure">
       <section class="section">
         <h2>Experience</h2>
         {sortedExp.map(({ data }) => (
@@ -104,18 +103,14 @@ const skills = [
   </div>
 </BaseLayout>
 <style>
-  .top { display: grid; gap: 0 2rem; }
-  .photo { width: 11rem; padding: 9px; margin-bottom: 2rem; }
+  .photo { width: 11rem; padding: 9px; margin-top: 2rem; }
   .photo div { overflow: hidden; }
   .photo img { transform: scale(1.45); transform-origin: 56% 52%; display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.05); }
-  .bio { max-width: 42rem; display: grid; gap: 1rem; line-height: 1.65; }
+  .bio { max-width: 46rem; display: grid; gap: 1rem; font-size: 1.125rem; line-height: 1.6; }
   .item { display: grid; gap: .25rem; padding-block: 1rem; line-height: 1.55; }
   .when, .org { color: var(--color-muted); }
-  .text { margin-top: .5rem; }
+  .text { margin-top: .5rem; max-width: 46rem; }
   .more { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   @media (min-width: 48rem) { .item { grid-template-columns: 11rem minmax(0, 1fr); } }
-  @media (min-width: 64rem) {
-    .top { grid-template-columns: minmax(0, 42rem) 15rem; justify-content: space-between; }
-    .photo { width: 100%; grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: start; }
-  }
+  @media (min-width: 64rem) { .photo { width: 16rem; } }
 </style>
