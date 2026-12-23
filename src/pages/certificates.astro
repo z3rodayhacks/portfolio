@@ -1,15 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TagFilter from '../components/ui/TagFilter.astro';
 import { getCollection } from 'astro:content';
 import { sortByDate, allTags, formatDate } from '../lib/utils';
 
 const allCerts = await getCollection('certificates');
 const sorted   = sortByDate(allCerts);
 const tags     = allTags(allCerts);
-
-const { searchParams } = Astro.url;
-const activeTag = searchParams.get('tag') ?? undefined;
-const filtered  = activeTag ? sorted.filter((c) => c.data.tags.includes(activeTag)) : sorted;
 ---
 
 <BaseLayout title="Certificates - Cybersecurity Portfolio" description="Professional certifications, courses, and credentials in cybersecurity.">
@@ -24,24 +21,17 @@ const filtered  = activeTag ? sorted.filter((c) => c.data.tags.includes(activeTa
         </p>
       </div>
 
-      {tags.length > 0 && (
-        <div class="mb-8 flex flex-wrap gap-2">
-          <a href="/certificates" class={`tag ${!activeTag ? 'active' : ''}`}>All</a>
-          {tags.map((tag) => (
-            <a href={`/certificates?tag=${encodeURIComponent(tag)}`} class={`tag ${activeTag === tag ? 'active' : ''}`}>{tag}</a>
-          ))}
-        </div>
-      )}
+      {tags.length > 0 && <TagFilter tags={tags} baseUrl="/certificates" />}
 
-      {filtered.length === 0 ? (
+      {sorted.length === 0 ? (
         <div class="text-center py-20">
-          <p class="font-mono text-zinc-600">No certificates added yet.</p>
-          <p class="text-zinc-700 text-sm mt-2">Add <code class="font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">src/content/certificates/*.md</code> files.</p>
+          <p class="font-mono text-faint">No certificates added yet.</p>
+          <p class="text-faint text-sm mt-2">Add <code class="font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">src/content/certificates/*.md</code> files.</p>
         </div>
       ) : (
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtered.map((cert) => (
-            <div class="flex flex-col bg-zinc-900/50 border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-700 transition-colors">
+          {sorted.map((cert) => (
+            <div data-tags={JSON.stringify(cert.data.tags)} class="flex flex-col bg-zinc-900/50 border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-700 transition-colors">
               {cert.data.thumbnail ? (
                 <div class="h-36 overflow-hidden bg-zinc-900">
                   <img src={cert.data.thumbnail} alt={cert.data.title} loading="lazy" decoding="async"
@@ -65,7 +55,7 @@ const filtered  = activeTag ? sorted.filter((c) => c.data.tags.includes(activeTa
                   </div>
                 )}
                 <div class="mt-auto pt-3 border-t border-zinc-800 flex items-center justify-between">
-                  <time class="text-xs text-zinc-600 font-mono" datetime={cert.data.date}>
+                  <time class="text-xs text-faint font-mono" datetime={cert.data.date}>
                     {formatDate(cert.data.date, { year: 'numeric', month: 'short' })}
                   </time>
                   {cert.data.credentialUrl && (
@@ -76,7 +66,7 @@ const filtered  = activeTag ? sorted.filter((c) => c.data.tags.includes(activeTa
                   )}
                 </div>
                 {cert.data.credentialId && (
-                  <p class="mt-1 text-xs text-zinc-700 font-mono truncate" title={cert.data.credentialId}>
+                  <p class="mt-1 text-xs text-faint font-mono truncate" title={cert.data.credentialId}>
                     {cert.data.credentialId}
                   </p>
                 )}

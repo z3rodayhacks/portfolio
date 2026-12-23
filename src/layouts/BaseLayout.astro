@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -59,9 +61,6 @@ const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
     <!-- RSS -->
     <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
 
-    <!-- Inter font (system fallback - no external requests needed for performance) -->
-    <!-- To use Google Fonts, add: <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet"> -->
-
     <meta name="author" content="Jashwanth Raghav R K" />
     <title>{title}</title>
 
@@ -80,50 +79,16 @@ const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
         "https://github.com/z3rodayhacks",
         "https://medium.com/@rkjashwanthraghav01"
       ],
-      "worksFor": { "@type": "Organization", "name": "TechGuard Labs" },
       "knowsAbout": [
         "Cybersecurity", "Penetration Testing", "Malware Analysis",
         "CTF", "Reverse Engineering", "Dark Web Research", "OSINT",
         "Network Security", "Incident Response"
       ]
     })} />
-    <!-- Runtime theme override (reads /theme.json written by admin panel) -->
-    <script is:inline>
-      (function () {
-        function applyTheme(t) {
-          var root = document.documentElement;
-          var body = document.body;
-          if (t.bg)      { root.style.setProperty('--color-bg', t.bg);      body.style.backgroundColor = t.bg; }
-          if (t.surface) { root.style.setProperty('--color-surface', t.surface); }
-          if (t.card)    { root.style.setProperty('--color-card', t.card); }
-          if (t.text)    { root.style.setProperty('--color-text', t.text);   body.style.color = t.text; }
-          if (t.muted)   { root.style.setProperty('--color-muted', t.muted); }
-          if (t.border)  { root.style.setProperty('--color-border', t.border); }
-          if (t.wallpaper) {
-            body.style.backgroundImage    = 'url(' + t.wallpaper + ')';
-            body.style.backgroundSize     = 'cover';
-            body.style.backgroundPosition = 'center';
-            body.style.backgroundAttachment = 'fixed';
-            body.style.backgroundRepeat   = 'no-repeat';
-            // overlay so text stays readable
-            var ov = document.getElementById('_theme_overlay');
-            if (!ov) { ov = document.createElement('div'); ov.id = '_theme_overlay'; document.body.prepend(ov); }
-            var opacity = t.wallpaperOverlay !== undefined ? t.wallpaperOverlay : 0.75;
-            ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,' + opacity + ');z-index:0;pointer-events:none;';
-          }
-        }
-        // apply cached immediately (no flash)
-        try { var c = localStorage.getItem('_pt'); if (c) applyTheme(JSON.parse(c)); } catch(e) {}
-        // fetch fresh
-        fetch('/theme.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(t){
-          if (!t) return;
-          try { localStorage.setItem('_pt', JSON.stringify(t)); } catch(e) {}
-          applyTheme(t);
-        }).catch(function(){});
-      })();
-    </script>
   </head>
   <body class={`min-h-screen flex flex-col bg-[#1a1a1a] text-zinc-100 ${className}`}>
+    <!-- External (not inline) so the CSP can forbid inline scripts; first in body so the cached theme applies before paint -->
+    <script is:inline src="/theme-init.js"></script>
     <Header />
     <main class="flex-1">
       <slot />

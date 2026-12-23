@@ -1,16 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagFilter from '../../components/ui/TagFilter.astro';
 import { getCollection } from 'astro:content';
 import { sortByDate, allTags, formatDate } from '../../lib/utils';
 
 const allProjects = await getCollection('projects');
 const sorted      = sortByDate(allProjects);
 const tags        = allTags(allProjects);
-
-// URL-based tag filter
-const { searchParams } = Astro.url;
-const activeTag = searchParams.get('tag') ?? undefined;
-const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTag)) : sorted;
 ---
 
 <BaseLayout title="Projects - Cybersecurity Portfolio" description="Security research projects, tools, and explorations in offensive and defensive security.">
@@ -28,30 +24,20 @@ const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTa
       </div>
 
       <!-- Tag filter -->
-      {tags.length > 0 && (
-        <div class="mb-8 flex flex-wrap gap-2 items-center">
-          <a href="/projects" class={`tag ${!activeTag ? 'active' : ''}`}>All</a>
-          {tags.map((tag) => (
-            <a href={`/projects?tag=${encodeURIComponent(tag)}`} class={`tag ${activeTag === tag ? 'active' : ''}`}>
-              {tag}
-            </a>
-          ))}
-        </div>
-      )}
+      {tags.length > 0 && <TagFilter tags={tags} baseUrl="/projects" />}
 
       <!-- Count -->
-      <p class="text-xs text-zinc-600 font-mono mb-6">{filtered.length} project{filtered.length !== 1 ? 's' : ''}</p>
+      <p data-tag-count="project" class="text-xs text-faint font-mono mb-6">{sorted.length} project{sorted.length !== 1 ? 's' : ''}</p>
 
       <!-- Grid -->
-      {filtered.length === 0 ? (
-        <div class="text-center py-20 text-zinc-600">
-          <p class="font-mono">No projects found for tag "{activeTag}"</p>
-          <a href="/projects" class="mt-4 inline-block text-zinc-400 hover:underline text-sm">Clear filter</a>
+      {sorted.length === 0 ? (
+        <div class="text-center py-20 text-faint">
+          <p class="font-mono">No projects yet.</p>
         </div>
       ) : (
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((project) => (
-            <a href={`/projects/${project.id}`}
+          {sorted.map((project) => (
+            <a href={`/projects/${project.id}`} data-tags={JSON.stringify(project.data.tags)}
               class="group flex flex-col bg-zinc-900/50 border border-zinc-800 rounded-lg overflow-hidden card-hover">
               {project.data.thumbnail ? (
                 <div class="h-40 overflow-hidden bg-zinc-900">
@@ -60,7 +46,7 @@ const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTa
                 </div>
               ) : (
                 <div class="h-40 bg-zinc-900/80 flex items-center justify-center border-b border-zinc-800">
-                  <span class="font-mono text-zinc-700 text-sm">{project.data.category ?? 'Security'}</span>
+                  <span class="font-mono text-faint text-sm">{project.data.category ?? 'Security'}</span>
                 </div>
               )}
               <div class="flex-1 flex flex-col p-5">
@@ -71,18 +57,18 @@ const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTa
                   <span class={`shrink-0 px-2 py-0.5 text-xs font-mono rounded ${
                     project.data.status === 'completed'   ? 'bg-zinc-700/30 text-zinc-300' :
                     project.data.status === 'in-progress' ? 'bg-yellow-500/10 text-yellow-400' :
-                                                             'bg-zinc-700/30 text-zinc-500'
+                                                             'bg-zinc-700/30 text-muted'
                   }`}>{project.data.status}</span>
                 </div>
-                <p class="text-sm text-zinc-500 leading-relaxed flex-1 mb-4">{project.data.description}</p>
+                <p class="text-sm text-muted leading-relaxed flex-1 mb-4">{project.data.description}</p>
                 {project.data.tags.length > 0 && (
                   <div class="flex flex-wrap gap-1.5 mb-3">
                     {project.data.tags.slice(0, 4).map((tag) => <span class="tag">{tag}</span>)}
                   </div>
                 )}
-                <div class="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs text-zinc-600 font-mono">
-                  <span>{formatDate(project.data.date, { year: 'numeric', month: 'short' })}</span>
-                  <span class="text-zinc-500 group-hover:translate-x-1 transition-transform inline-block">→</span>
+                <div class="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs text-faint font-mono">
+                  <span>{project.data.date && formatDate(project.data.date, { year: 'numeric', month: 'short' })}</span>
+                  <span class="text-muted group-hover:translate-x-1 transition-transform inline-block">→</span>
                 </div>
               </div>
             </a>

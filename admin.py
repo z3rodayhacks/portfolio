@@ -20,7 +20,7 @@ TYPES = {
         "fields": [
             {"name":"title",       "type":"text",     "required":True,  "label":"Title"},
             {"name":"description", "type":"textarea", "required":True,  "label":"Description"},
-            {"name":"date",        "type":"date",     "required":True,  "label":"Date"},
+            {"name":"date",        "type":"date",     "label":"Date (leave empty if unknown)"},
             {"name":"status",      "type":"select",   "label":"Status",     "options":["completed","in-progress","archived"]},
             {"name":"category",    "type":"text",     "label":"Category"},
             {"name":"github",      "type":"text",     "label":"GitHub URL"},
@@ -82,6 +82,7 @@ TYPES = {
             {"name":"type",         "type":"select",   "label":"Type", "options":["work","education","achievement","project","other"]},
             {"name":"organization", "type":"text",     "label":"Organization"},
             {"name":"location",     "type":"text",     "label":"Location"},
+            {"name":"source",       "type":"text",     "label":"Covers entry (e.g. competitions/kunll-ctf; stops the auto-synced duplicate)"},
             {"name":"tags",         "type":"tags",     "label":"Tags (comma-separated)"},
         ],
     },
@@ -112,7 +113,7 @@ TYPES = {
             {"name":"title",       "type":"text",     "required":True, "label":"Job Title"},
             {"name":"company",     "type":"text",     "required":True, "label":"Company"},
             {"name":"location",    "type":"text",     "label":"Location"},
-            {"name":"startDate",   "type":"date",     "required":True, "label":"Start Date"},
+            {"name":"startDate",   "type":"date",     "label":"Start Date (leave empty if unknown)"},
             {"name":"endDate",     "type":"date",     "label":"End Date"},
             {"name":"current",     "type":"checkbox", "label":"Currently working here"},
             {"name":"description", "type":"textarea", "required":True, "label":"Description"},
@@ -163,7 +164,7 @@ DEFAULT_THEME = {
     "surface":          "#212121",
     "card":             "#272727",
     "text":             "#e4e4e7",
-    "muted":            "#71717a",
+    "muted":            "#a1a1aa",
     "border":           "#383838",
     "wallpaper":        "",
     "wallpaperOverlay": 0.75,
@@ -248,6 +249,8 @@ def build_timeline_entry(ctype: str, eid: str, data: dict) -> dict | None:
 
 def sync_timeline(ctype: str, eid: str, data: dict):
     """Write or overwrite the synced timeline entry for this content item."""
+    if any(e.get("source") == f"{ctype}/{eid}" for e in list_entries("timeline")):
+        return  # a handwritten timeline entry already covers this item
     entry = build_timeline_entry(ctype, eid, data)
     if entry is None:
         return

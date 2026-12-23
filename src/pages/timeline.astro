@@ -27,8 +27,8 @@ const typeConfig: Record<string, { color: string; label: string }> = {
 
       {sorted.length === 0 ? (
         <div class="text-center py-20">
-          <p class="font-mono text-zinc-600">No timeline entries yet.</p>
-          <p class="text-zinc-700 text-sm mt-2">Add <code class="font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">src/content/timeline/*.md</code> files.</p>
+          <p class="font-mono text-faint">No timeline entries yet.</p>
+          <p class="text-faint text-sm mt-2">Add <code class="font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">src/content/timeline/*.md</code> files.</p>
         </div>
       ) : (
         <div class="relative">
@@ -50,21 +50,21 @@ const typeConfig: Record<string, { color: string; label: string }> = {
                       <div>
                         <h2 class="font-semibold text-zinc-100">{item.data.title}</h2>
                         {item.data.organization && (
-                          <p class="text-sm text-zinc-500 mt-0.5">{item.data.organization}</p>
+                          <p class="text-sm text-muted mt-0.5">{item.data.organization}</p>
                         )}
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
                         <span class={`px-2 py-0.5 rounded text-xs font-mono border ${cfg.color}`}>
                           {cfg.label}
                         </span>
-                        <time class="text-xs text-zinc-600 font-mono" datetime={item.data.date}>
+                        <time class="text-xs text-faint font-mono" datetime={item.data.date}>
                           {formatDate(item.data.date, { year: 'numeric', month: 'short' })}
                         </time>
                       </div>
                     </div>
-                    <p class="text-sm text-zinc-500 leading-relaxed">{item.data.description}</p>
+                    <p class="text-sm text-muted leading-relaxed">{item.data.description}</p>
                     {item.data.location && (
-                      <p class="mt-2 text-xs text-zinc-600 font-mono flex items-center gap-1">
+                      <p class="mt-2 text-xs text-faint font-mono flex items-center gap-1">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         {item.data.location}
                       </p>

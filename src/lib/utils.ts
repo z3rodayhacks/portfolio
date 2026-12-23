@@ -19,9 +19,9 @@ export function readingTime(body: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
-/** Sort collection entries by date descending */
-export function sortByDate<T extends { data: { date: string } }>(entries: T[]): T[] {
-  return [...entries].sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+/** Sort collection entries by date descending; undated entries go last */
+export function sortByDate<T extends { data: { date?: string } }>(entries: T[]): T[] {
+  return [...entries].sort((a, b) => new Date(b.data.date ?? 0).getTime() - new Date(a.data.date ?? 0).getTime());
 }
 
 /** Get unique tags from a list of entries */

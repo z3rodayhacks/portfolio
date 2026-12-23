@@ -11,7 +11,6 @@ result: Winner
 team: 0xZ3roDay
 teamSize: 4
 project: TOR-Unveil
-github: https://github.com/z3rodayhacks/D-Anon1
 linkedin: https://www.linkedin.com/posts/jashwanth-raghav-5a9111313_cyberthon2025-cybersecurity-srm-activity-7292221803404427266-NkFm
 thumbnail: /images/competitions/SRM.jpg
 tags:

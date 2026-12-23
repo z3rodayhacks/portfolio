@@ -1,17 +1,18 @@
 ---
 interface Props {
   tags: string[];
-  activeTag?: string;
   baseUrl: string;
 }
-const { tags, activeTag, baseUrl } = Astro.props;
+const { tags, baseUrl } = Astro.props;
 ---
 
-<div class="flex flex-wrap gap-2 items-center">
-  <a href={baseUrl} class={`tag ${!activeTag ? 'active' : ''}`}>All</a>
+<div class="mb-8 flex flex-wrap gap-2 items-center">
+  <a href={baseUrl} data-tag-link="" class="tag active">All</a>
   {tags.map((tag) => (
-    <a href={`${baseUrl}?tag=${encodeURIComponent(tag)}`} class={`tag ${activeTag === tag ? 'active' : ''}`}>
-      {tag}
-    </a>
+    <a href={`${baseUrl}?tag=${encodeURIComponent(tag)}`} data-tag-link={tag} class="tag">{tag}</a>
   ))}
 </div>
+
+<script>
+  import '../../scripts/tag-filter';
+</script>

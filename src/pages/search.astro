@@ -59,7 +59,7 @@ const searchIndex = [
   })),
 ];
 
-const indexJson = JSON.stringify(searchIndex);
+const indexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout title="Search - Cybersecurity Portfolio" description="Search across all projects, blog posts, talks, and certificates.">
@@ -73,7 +73,7 @@ const indexJson = JSON.stringify(searchIndex);
 
       <!-- Search input -->
       <div class="relative mb-8">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-600 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
         </svg>
         <input
@@ -81,10 +81,10 @@ const indexJson = JSON.stringify(searchIndex);
           type="search"
           placeholder="Search projects, posts, talks…"
           autofocus
-          class="w-full pl-11 pr-4 py-3 bg-zinc-900 border border-zinc-700 focus:border-zinc-500 rounded-lg text-zinc-100 placeholder:text-zinc-600 text-sm outline-none transition-colors font-mono"
+          class="w-full pl-11 pr-4 py-3 bg-zinc-900 border border-zinc-700 focus:border-zinc-500 rounded-lg text-zinc-100 placeholder:text-faint text-sm outline-none transition-colors font-mono"
           aria-label="Search"
         />
-        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-zinc-600 border border-zinc-700 rounded font-mono">
+        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-faint border border-zinc-700 rounded font-mono">
           ⌘K
         </kbd>
       </div>
@@ -102,7 +102,7 @@ const indexJson = JSON.stringify(searchIndex);
       </div>
 
       <!-- Stats -->
-      <p id="search-stats" class="text-xs text-zinc-600 font-mono mb-6">
+      <p id="search-stats" class="text-xs text-faint font-mono mb-6">
         {searchIndex.length} items indexed
       </p>
 
@@ -111,14 +111,16 @@ const indexJson = JSON.stringify(searchIndex);
 
       <!-- No results -->
       <div id="no-results" class="hidden text-center py-12">
-        <p class="text-zinc-600 font-mono">No results found.</p>
+        <p class="text-faint font-mono">No results found.</p>
       </div>
     </div>
   </div>
 </BaseLayout>
 
-<script define:vars={{ indexJson }}>
-  const INDEX = JSON.parse(indexJson);
+<script is:inline type="application/json" id="search-index" set:html={indexJson} />
+
+<script>
+  const INDEX: any[] = JSON.parse(document.getElementById('search-index')!.textContent!);
   let query = '';
   let activeType = 'all';
 
@@ -128,7 +130,7 @@ const indexJson = JSON.stringify(searchIndex);
   const stats   = document.getElementById('search-stats');
   const filters = document.querySelectorAll('[data-filter]');
 
-  const TYPE_COLORS = {
+  const TYPE_COLORS: Record<string, string> = {
     project:     'bg-zinc-800 text-zinc-300 border-zinc-600/30',
     blog:        'bg-zinc-800 text-zinc-300 border-zinc-600/30',
     talk:        'bg-zinc-800 text-zinc-400 border-zinc-600/30',
@@ -143,7 +145,7 @@ const indexJson = JSON.stringify(searchIndex);
       items = items.filter((item) =>
         item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        (item.tags ?? []).some((t) => t.toLowerCase().includes(q))
+        (item.tags ?? []).some((t: string) => t.toLowerCase().includes(q))
       );
     }
 
@@ -164,15 +166,15 @@ const indexJson = JSON.stringify(searchIndex);
         </span>
         <div class="min-w-0 flex-1">
           <h3 class="font-medium text-zinc-100 group-hover:text-zinc-200 transition-colors truncate">${item.title}</h3>
-          <p class="text-sm text-zinc-500 mt-0.5 truncate">${item.description}</p>
-          ${item.tags?.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${item.tags.slice(0,4).map((t) => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+          <p class="text-sm text-muted mt-0.5 truncate">${item.description}</p>
+          ${item.tags?.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${item.tags.slice(0,4).map((t: string) => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
         </div>
       </a>
     `).join('');
   }
 
   input?.addEventListener('input', (e) => {
-    query = (e.target).value;
+    query = (e.target as HTMLInputElement).value;
     search();
   });
 

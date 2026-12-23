@@ -7,7 +7,6 @@ description: D-Anon is a security research tool that deanonymizes Tor hidden ser
 date: '2025-02-01'
 status: in-progress
 category: Research
-github: https://github.com/z3rodayhacks/D-Anon1
 thumbnail: /images/projects/tor.jpg
 techStack:
   - Python

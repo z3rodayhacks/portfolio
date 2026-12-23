@@ -7,7 +7,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    date: z.string(),
+    date: z.string().optional(), // leave out when unknown; undated projects sort last
     tags: z.array(z.string()).default([]),
     thumbnail: z.string().optional(),
     featured: z.boolean().default(false),
@@ -75,6 +75,8 @@ const timeline = defineCollection({
     type: z.enum(['work', 'education', 'achievement', 'project', 'other']).default('other'),
     organization: z.string().optional(),
     location: z.string().optional(),
+    // Content entry this covers, e.g. "competitions/kunll-ctf"; admin.py then skips its auto entry
+    source: z.string().optional(),
     tags: z.array(z.string()).default([]),
   }),
 });
@@ -85,7 +87,7 @@ const experience = defineCollection({
     title: z.string(),
     company: z.string(),
     location: z.string().optional(),
-    startDate: z.string(),
+    startDate: z.string().optional(),
     endDate: z.string().optional(),
     current: z.boolean().default(false),
     description: z.string(),

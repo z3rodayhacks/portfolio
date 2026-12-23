@@ -61,13 +61,13 @@ function youtubeId(url: string): string | null {
             <article class="bg-zinc-900/40 border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-700 transition-colors">
               <div class="p-6">
                 <!-- Meta -->
-                <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 font-mono mb-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-faint font-mono mb-3">
                   <time datetime={talk.data.date}>{formatDate(talk.data.date, { year: 'numeric', month: 'short' })}</time>
-                  <span class="text-zinc-700">·</span>
+                  <span class="text-faint">·</span>
                   <span class="text-zinc-300">{talk.data.event}</span>
                   {talk.data.location && (
                     <>
-                      <span class="text-zinc-700">·</span>
+                      <span class="text-faint">·</span>
                       <span class="flex items-center gap-1">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         {talk.data.location}
@@ -78,7 +78,7 @@ function youtubeId(url: string): string | null {
 
                 <!-- Title & description -->
                 <h2 class="font-semibold text-zinc-100 text-lg leading-snug mb-2">{talk.data.title}</h2>
-                <p class="text-sm text-zinc-500 leading-relaxed mb-4">{talk.data.description}</p>
+                <p class="text-sm text-muted leading-relaxed mb-4">{talk.data.description}</p>
 
                 <!-- Tags -->
                 {talk.data.tags.length > 0 && (
@@ -181,7 +181,7 @@ function youtubeId(url: string): string | null {
     </button>
 
     <!-- Counter -->
-    <div id="lb-counter" class="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs font-mono text-zinc-500 bg-zinc-900/80 px-3 py-1 rounded-full"></div>
+    <div id="lb-counter" class="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs font-mono text-muted bg-zinc-900/80 px-3 py-1 rounded-full"></div>
   </div>
 </BaseLayout>
 

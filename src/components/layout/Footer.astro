@@ -26,9 +26,9 @@ const social = [
       <!-- Brand -->
       <div>
         <a href="/" class="font-mono font-bold text-lg">
-          <span class="text-zinc-500">/</span><span class="text-zinc-200">z3roday</span><span class="text-zinc-500">~</span>
+          <span class="text-muted">/</span><span class="text-zinc-200">z3roday</span><span class="text-muted">~</span>
         </a>
-        <p class="mt-3 text-sm text-zinc-500 leading-relaxed max-w-xs">
+        <p class="mt-3 text-sm text-muted leading-relaxed max-w-xs">
           Cybersecurity professional building secure systems,
           writing about security research, and sharing knowledge with the community.
         </p>
@@ -38,7 +38,7 @@ const social = [
               href={href}
               target={href.startsWith('http') ? '_blank' : undefined}
               rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              class="p-2 rounded border border-zinc-800 text-zinc-500 hover:text-zinc-200 hover:border-zinc-600 transition-all"
+              class="p-2 rounded border border-zinc-800 text-muted hover:text-zinc-200 hover:border-zinc-600 transition-all"
               aria-label={label}
               title={label}
             >
@@ -73,7 +73,7 @@ const social = [
         <ul class="space-y-2">
           {links.map(({ href, label }) => (
             <li>
-              <a href={href} class="text-sm text-zinc-500 hover:text-zinc-300 transition-colors">
+              <a href={href} class="text-sm text-muted hover:text-zinc-300 transition-colors">
                 {label}
               </a>
             </li>
@@ -89,10 +89,10 @@ const social = [
             <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse"></span>
             <span class="text-sm text-zinc-400">Available for opportunities</span>
           </div>
-          <p class="text-xs text-zinc-600 font-mono">
+          <p class="text-xs text-faint font-mono">
             Built with Astro · Hosted on Cloudflare
           </p>
-          <a href="/rss.xml" class="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-300 transition-colors font-mono">
+          <a href="/rss.xml" class="inline-flex items-center gap-1.5 text-xs text-faint hover:text-zinc-300 transition-colors font-mono">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
               <path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/>
             </svg>
@@ -102,7 +102,7 @@ const social = [
       </div>
     </div>
 
-    <div class="mt-10 pt-6 border-t border-zinc-800/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-600 font-mono">
+    <div class="mt-10 pt-6 border-t border-zinc-800/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-faint font-mono">
       <span>© {year} - All rights reserved</span>
       <div class="flex items-center gap-4">
         <a href="/sitemap-index.xml" class="hover:text-zinc-300 transition-colors">sitemap</a>

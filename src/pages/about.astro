@@ -13,28 +13,28 @@ const skills = [
     icon: '⚔',
     color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
     dot: 'bg-zinc-500',
-    items: ['Penetration Testing', 'Vulnerability Research', 'Exploit Development', 'CTF', 'OSINT'],
+    items: ['Penetration Testing', 'Vulnerability Research', 'Exploit Development', 'Source-Code Review', 'CTF', 'OSINT', 'Burp Suite', 'Nmap', 'Nuclei', 'ffuf', 'SQLMap', 'Shodan'],
   },
   {
     category: 'Malware & Forensics',
     icon: '🦠',
     color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
     dot: 'bg-zinc-500',
-    items: ['Malware Analysis', 'Reverse Engineering', 'Dark Web Research', 'Incident Response', 'DFIR'],
+    items: ['Malware Analysis', 'Reverse Engineering', 'Dark Web Research', 'Incident Response', 'DFIR', 'Ghidra', 'YARA', 'ClamAV', 'MITRE ATT&CK'],
   },
   {
     category: 'Network Security',
     icon: '🌐',
     color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
     dot: 'bg-zinc-500',
-    items: ['Network Security', 'Cisco', 'Wireshark', 'IDS/IPS', 'Traffic Analysis'],
+    items: ['Network Security', 'Cisco', 'Wireshark', 'IDS/IPS', 'Traffic Analysis', 'Scapy', 'Suricata', 'Wazuh'],
   },
   {
     category: 'Development',
     icon: '⌨',
     color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
     dot: 'bg-zinc-500',
-    items: ['Python', 'Bash', 'JavaScript', 'Security Tooling', 'Automation'],
+    items: ['Python', 'C', 'Go', 'Bash', 'SQL', 'JavaScript', 'TypeScript', 'Kotlin', 'Docker', 'Security Tooling', 'Automation'],
   },
 ];
 ---
@@ -56,20 +56,19 @@ const skills = [
             <div class="w-full aspect-square sm:w-40 sm:h-40 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
               <img src="/profile/photo.jpg" alt="Jashwanth Raghav R K — Cybersecurity Researcher and Security Consultant" loading="eager"
                 class="w-full h-full object-cover"
-                onerror="this.parentElement.innerHTML='<span class=\'font-mono text-4xl text-zinc-400\'>YN</span>'"
               />
             </div>
           </div>
           <div class="flex-1">
             <h2 class="text-xl font-semibold text-zinc-100 mb-1">Jashwanth Raghav R K</h2>
-            <p class="text-zinc-400 font-mono text-sm mb-4">Security Consultant · OWASP SREC Chairman · Cisco Certified Ethical Hacker</p>
+            <p class="text-zinc-400 font-mono text-sm mb-4">Security Consultant · OWASP SREC Chairman · Ethical Hacker (Cisco)</p>
             <p class="text-zinc-400 leading-relaxed mb-4">
               I'm a Cybersecurity Researcher and Security Consultant with a strong passion for
               understanding how complex systems work and how they can be secured. I enjoy building
               security-focused tools, conducting security research, and developing software that
               solves practical problems.
             </p>
-            <p class="text-zinc-500 leading-relaxed">
+            <p class="text-muted leading-relaxed">
               My interests span offensive security, vulnerability research, malware analysis,
               reverse engineering, network security, and automation. I'm particularly fascinated
               by malware internals - studying how malicious software operates to better understand
@@ -78,10 +77,6 @@ const skills = [
               DCG91422 Member, and IEEE Treasurer.
             </p>
             <div class="mt-5 flex flex-wrap gap-3">
-              <a href="/resume.pdf" target="_blank"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-900 font-semibold rounded text-sm transition-all">
-                Download CV ↓
-              </a>
               <a href="/contact"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white rounded text-sm font-medium transition-all">
                 Get in Touch
@@ -128,12 +123,12 @@ const skills = [
                     <h3 class="font-semibold text-zinc-100">{job.data.title}</h3>
                     <p class="text-zinc-300 text-sm">{job.data.company}</p>
                   </div>
-                  <div class="text-xs font-mono text-zinc-600 shrink-0 text-left sm:text-right">
-                    <div>{formatDate(job.data.startDate, { year: 'numeric', month: 'short' })} - {job.data.current ? <span class="text-zinc-300">Present</span> : formatDate(job.data.endDate ?? job.data.startDate, { year: 'numeric', month: 'short' })}</div>
+                  <div class="text-xs font-mono text-faint shrink-0 text-left sm:text-right">
+                    {job.data.startDate && <div>{formatDate(job.data.startDate, { year: 'numeric', month: 'short' })} - {job.data.current ? <span class="text-zinc-300">Present</span> : formatDate(job.data.endDate ?? job.data.startDate, { year: 'numeric', month: 'short' })}</div>}
                     {job.data.location && <div>{job.data.location}</div>}
                   </div>
                 </div>
-                <p class="text-sm text-zinc-500">{job.data.description}</p>
+                <p class="text-sm text-muted">{job.data.description}</p>
                 {job.data.tags.length > 0 && (
                   <div class="mt-3 flex flex-wrap gap-1.5">
                     {job.data.tags.map((t) => <span class="tag">{t}</span>)}
@@ -144,6 +139,22 @@ const skills = [
           </div>
         </section>
       )}
+
+      <!-- Education -->
+      <section class="mb-16" aria-labelledby="edu-heading">
+        <p class="section-label mb-3">Studies</p>
+        <h2 id="edu-heading" class="text-2xl font-bold text-zinc-100 mb-8">Education</h2>
+        <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+          <div>
+            <h3 class="font-semibold text-zinc-100">M.Tech Integrated, Computer Science & Engineering</h3>
+            <p class="text-zinc-300 text-sm">Sri Ramakrishna Engineering College, Coimbatore</p>
+          </div>
+          <div class="text-xs font-mono text-faint shrink-0 text-left sm:text-right">
+            <div>2024 - 2029 (expected)</div>
+            <div>Third year</div>
+          </div>
+        </div>
+      </section>
 
       <!-- CTA -->
       <div class="p-6 bg-zinc-800/30 border border-zinc-700/40 rounded-lg text-center">

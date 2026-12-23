@@ -1,15 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagFilter from '../../components/ui/TagFilter.astro';
 import { getCollection } from 'astro:content';
 import { sortByDate, allTags, formatDate, readingTime } from '../../lib/utils';
 
 const allPosts = await getCollection('blog', ({ data }) => !data.draft);
 const sorted   = sortByDate(allPosts);
 const tags     = allTags(allPosts);
-
-const { searchParams } = Astro.url;
-const activeTag = searchParams.get('tag') ?? undefined;
-const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTag)) : sorted;
 ---
 
 <BaseLayout title="Blog - Cybersecurity Portfolio" description="Security research articles, tutorials, vulnerability writeups, and CTF solutions.">
@@ -25,28 +22,18 @@ const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTa
       </div>
 
       <!-- Tag filter -->
-      {tags.length > 0 && (
-        <div class="mb-8 flex flex-wrap gap-2">
-          <a href="/blog" class={`tag ${!activeTag ? 'active' : ''}`}>All</a>
-          {tags.map((tag) => (
-            <a href={`/blog?tag=${encodeURIComponent(tag)}`} class={`tag ${activeTag === tag ? 'active' : ''}`}>
-              {tag}
-            </a>
-          ))}
-        </div>
-      )}
+      {tags.length > 0 && <TagFilter tags={tags} baseUrl="/blog" />}
 
-      <p class="text-xs text-zinc-600 font-mono mb-6">{filtered.length} post{filtered.length !== 1 ? 's' : ''}</p>
+      <p data-tag-count="post" class="text-xs text-faint font-mono mb-6">{sorted.length} post{sorted.length !== 1 ? 's' : ''}</p>
 
-      {filtered.length === 0 ? (
-        <div class="text-center py-20 text-zinc-600 font-mono">
-          No posts found for tag "{activeTag}".
-          <a href="/blog" class="block mt-4 text-zinc-400">Clear filter</a>
+      {sorted.length === 0 ? (
+        <div class="text-center py-20 text-faint font-mono">
+          No posts yet.
         </div>
       ) : (
         <div class="flex flex-col gap-4">
-          {filtered.map((post) => (
-            <a href={`/blog/${post.id}`}
+          {sorted.map((post) => (
+            <a href={`/blog/${post.id}`} data-tags={JSON.stringify(post.data.tags)}
               class="group p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg card-hover flex flex-col sm:flex-row gap-5">
               {post.data.thumbnail && (
                 <div class="sm:w-40 h-32 sm:h-28 shrink-0 rounded overflow-hidden bg-zinc-900">
@@ -56,15 +43,15 @@ const filtered  = activeTag ? sorted.filter((p) => p.data.tags.includes(activeTa
               )}
               <div class="flex-1 flex flex-col justify-between min-w-0">
                 <div>
-                  <div class="flex items-center gap-3 text-xs text-zinc-600 font-mono mb-2">
+                  <div class="flex items-center gap-3 text-xs text-faint font-mono mb-2">
                     <time datetime={post.data.date}>{formatDate(post.data.date, { year: 'numeric', month: 'short', day: 'numeric' })}</time>
-                    <span class="text-zinc-700">·</span>
+                    <span class="text-faint">·</span>
                     <span>{readingTime(post.body ?? '')} min read</span>
                   </div>
                   <h2 class="font-semibold text-zinc-100 group-hover:text-zinc-200 transition-colors leading-snug mb-2">
                     {post.data.title}
                   </h2>
-                  <p class="text-sm text-zinc-500 leading-relaxed line-clamp-2">{post.data.description}</p>
+                  <p class="text-sm text-muted leading-relaxed line-clamp-2">{post.data.description}</p>
                 </div>
                 {post.data.tags.length > 0 && (
                   <div class="mt-3 flex flex-wrap gap-1.5">
