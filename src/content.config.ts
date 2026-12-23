@@ -7,6 +7,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    summary: z.string().optional(), // a few words, for the homepage list
     date: z.string().optional(), // leave out when unknown; undated projects sort last
     tags: z.array(z.string()).default([]),
     thumbnail: z.string().optional(),

@@ -1,80 +1,56 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/ui/PageHead.astro';
 import TagFilter from '../components/ui/TagFilter.astro';
+import Lightbox from '../components/ui/Lightbox.astro';
+import Profiler, { type Target } from '../components/home/Profiler.astro';
 import { getCollection } from 'astro:content';
-import { sortByDate, allTags, formatDate } from '../lib/utils';
+import { sortByDate, formatDateShort } from '../lib/utils';
 
-const allCerts = await getCollection('certificates');
-const sorted   = sortByDate(allCerts);
-const tags     = allTags(allCerts);
+const certs = sortByDate(await getCollection('certificates'));
+const targets: Target[] = certs.map(({ id, data }) => ({
+  id,
+  title: data.title,
+  image: data.thumbnail,
+  facts: ([
+    ['Issuer', data.issuer],
+    ['Earned', formatDateShort(data.date)],
+    ['ID', data.credentialId],
+  ] as [string, string | undefined][]).filter(([, v]) => v) as [string, string][],
+}));
 ---
 
 <BaseLayout title="Certificates - Cybersecurity Portfolio" description="Professional certifications, courses, and credentials in cybersecurity.">
-  <div class="py-16 px-4 sm:px-6">
-    <div class="max-w-7xl mx-auto">
-
-      <div class="mb-12">
-        <p class="section-label mb-3">Credentials</p>
-        <h1 class="text-4xl font-bold text-zinc-100 mb-4">Certificates</h1>
-        <p class="text-zinc-400 max-w-xl">
-          Industry certifications, professional training, and completed security courses.
-        </p>
+  <div class="wrap">
+    <PageHead title="Certificates" intro="Certifications and completed courses. Select one to see the certificate." />
+    <div class="with-profiler contain">
+      <div>
+        <TagFilter items={certs} baseUrl="/certificates" />
+        <ul class="rows" data-gallery>
+          {certs.map(({ id, data }) => {
+            const Row = data.thumbnail ? 'button' : 'div';
+            const open = data.thumbnail ? { type: 'button', 'data-full': data.thumbnail, 'data-alt': `Certificate: ${data.title}, ${data.issuer}`, 'data-caption': data.title } : {};
+            return (
+              <li data-tags={JSON.stringify(data.tags)}>
+                <Row data-target={id} {...open}>
+                  <span class="year">{data.date.slice(0, 4)}</span>
+                  <span>
+                    <span class="title" data-row-end>{data.title}</span>
+                    <span class="note">{data.issuer}</span>
+                  </span>
+                </Row>
+                {data.credentialUrl && <a class="link verify" href={data.credentialUrl} target="_blank" rel="noopener noreferrer">Verify</a>}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-
-      {tags.length > 0 && <TagFilter tags={tags} baseUrl="/certificates" />}
-
-      {sorted.length === 0 ? (
-        <div class="text-center py-20">
-          <p class="font-mono text-faint">No certificates added yet.</p>
-          <p class="text-faint text-sm mt-2">Add <code class="font-mono text-xs bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800">src/content/certificates/*.md</code> files.</p>
-        </div>
-      ) : (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {sorted.map((cert) => (
-            <div data-tags={JSON.stringify(cert.data.tags)} class="flex flex-col bg-zinc-900/50 border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-700 transition-colors">
-              {cert.data.thumbnail ? (
-                <div class="h-36 overflow-hidden bg-zinc-900">
-                  <img src={cert.data.thumbnail} alt={cert.data.title} loading="lazy" decoding="async"
-                    class="w-full h-full object-contain p-3 opacity-90" />
-                </div>
-              ) : (
-                <div class="h-36 bg-zinc-900/80 flex items-center justify-center">
-                  <div class="w-14 h-14 rounded-full bg-zinc-700/20 border border-zinc-700/30 flex items-center justify-center">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" aria-hidden="true">
-                      <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/>
-                    </svg>
-                  </div>
-                </div>
-              )}
-              <div class="p-4 flex-1 flex flex-col">
-                <h2 class="font-semibold text-sm text-zinc-100 leading-snug mb-1">{cert.data.title}</h2>
-                <p class="text-zinc-400 text-xs font-mono mb-3">{cert.data.issuer}</p>
-                {cert.data.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-1 mb-3">
-                    {cert.data.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
-                  </div>
-                )}
-                <div class="mt-auto pt-3 border-t border-zinc-800 flex items-center justify-between">
-                  <time class="text-xs text-faint font-mono" datetime={cert.data.date}>
-                    {formatDate(cert.data.date, { year: 'numeric', month: 'short' })}
-                  </time>
-                  {cert.data.credentialUrl && (
-                    <a href={cert.data.credentialUrl} target="_blank" rel="noopener noreferrer"
-                      class="text-xs text-zinc-400 hover:text-zinc-200 transition-colors font-mono">
-                      verify ↗
-                    </a>
-                  )}
-                </div>
-                {cert.data.credentialId && (
-                  <p class="mt-1 text-xs text-faint font-mono truncate" title={cert.data.credentialId}>
-                    {cert.data.credentialId}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div class="side"><Profiler targets={targets} /></div>
     </div>
   </div>
+  <Lightbox />
 </BaseLayout>
+<style>
+  .contain :global(.frame img) { object-fit: contain; }
+  .rows .verify { display: inline; margin-left: 3.5rem; font-size: .9375rem; }
+</style>

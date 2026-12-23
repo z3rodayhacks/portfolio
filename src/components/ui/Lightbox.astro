@@ -1,0 +1,68 @@
+---
+// Photo viewer for every [data-gallery] [data-full] button on the page.
+---
+<dialog id="lightbox" aria-label="Photo viewer">
+  <img alt="" />
+  <div class="bar">
+    <p></p>
+    <button type="button" data-step="-1">Previous</button>
+    <button type="button" data-step="1">Next</button>
+    <button type="button" data-close autofocus>Close</button>
+  </div>
+</dialog>
+<style>
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 1rem; background: rgb(8 10 12 / .96); color: var(--color-text); }
+  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; }
+  dialog::backdrop { background: transparent; }
+  img { width: 100%; height: 100%; object-fit: contain; }
+  .bar { display: flex; align-items: center; gap: 1.5rem; max-width: 60rem; width: 100%; margin: 0 auto; font-size: .9375rem; }
+  p { flex: 1; color: var(--color-muted); }
+  button { padding: .5rem 0; cursor: pointer; }
+  button:hover { color: var(--color-accent); }
+  button[hidden] { display: none; }
+</style>
+<script>
+  const box = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = box.querySelector('img')!;
+  const note = box.querySelector('p')!;
+  const steps = box.querySelectorAll<HTMLButtonElement>('[data-step]');
+  let set: HTMLElement[] = [];
+  let at = 0;
+
+  function show(i: number) {
+    at = (i + set.length) % set.length;
+    const { full, alt = '', caption } = set[at].dataset;
+    img.src = full!;
+    img.alt = alt;
+    const count = set.length > 1 ? `${at + 1} of ${set.length}` : '';
+    note.textContent = [caption, count].filter(Boolean).join(', ');
+    steps.forEach((b) => (b.hidden = set.length < 2));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    gallery.addEventListener('click', (e) => {
+      const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-full]');
+      if (!hit) return;
+      set = [...gallery.querySelectorAll<HTMLElement>('[data-full]')].filter((el) => el.offsetParent);
+      show(set.indexOf(hit));
+      box.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    });
+  });
+
+  steps.forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.step))));
+  box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box || e.target === img) box.close(); });
+  box.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+  box.addEventListener('keydown', (e) => {
+    if (set.length < 2) return;
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  let x = 0;
+  box.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    const d = x - e.changedTouches[0].clientX;
+    if (set.length > 1 && Math.abs(d) > 50) show(at + (d > 0 ? 1 : -1));
+  });
+</script>

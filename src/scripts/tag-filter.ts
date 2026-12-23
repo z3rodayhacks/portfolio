@@ -1,20 +1,17 @@
 // Client-side tag filtering for static listing pages.
 // Expects [data-tag-link="<tag or empty>"] links, [data-tags='["a","b"]'] items,
-// and an optional [data-tag-count="noun"] element.
+// and a [data-tag-note] element that names a tag which has no link of its own.
 const links = document.querySelectorAll<HTMLAnchorElement>('[data-tag-link]');
 const items = document.querySelectorAll<HTMLElement>('[data-tags]');
-const count = document.querySelector<HTMLElement>('[data-tag-count]');
+const note = document.querySelector<HTMLElement>('[data-tag-note]');
+const tagsOf = (item: HTMLElement) => JSON.parse(item.dataset.tags ?? '[]') as string[];
 
 function apply() {
   const requested = new URLSearchParams(location.search).get('tag') ?? '';
   // Unknown tags fall back to showing everything
-  const tag = [...links].some((l) => l.dataset.tagLink === requested) ? requested : '';
-
-  let visible = 0;
+  const tag = [...items].some((i) => tagsOf(i).includes(requested)) ? requested : '';
   items.forEach((item) => {
-    const show = !tag || (JSON.parse(item.dataset.tags ?? '[]') as string[]).includes(tag);
-    item.hidden = !show;
-    if (show) visible++;
+    item.hidden = Boolean(tag) && !tagsOf(item).includes(tag);
   });
 
   links.forEach((link) => {
@@ -24,7 +21,11 @@ function apply() {
     else link.removeAttribute('aria-current');
   });
 
-  if (count) count.textContent = `${visible} ${count.dataset.tagCount}${visible !== 1 ? 's' : ''}`;
+  if (note) {
+    note.hidden = !tag || [...links].some((l) => l.dataset.tagLink === tag);
+    note.textContent = `Showing only: ${tag}`;
+  }
+  window.dispatchEvent(new Event('rowschange'));
 }
 
 links.forEach((link) => {

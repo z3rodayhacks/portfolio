@@ -1,5 +1,6 @@
 ---
 title: LIFE 001 - Artificial Life Simulation
+summary: A world where digital organisms evolve
 description: A small 3D world where digital organisms eat, move, breed and die by simple
   rules. Nobody scripts their behaviour and no AI controls them. Traits spread because
   the organisms that carry them leave more young.

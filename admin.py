@@ -20,6 +20,7 @@ TYPES = {
         "fields": [
             {"name":"title",       "type":"text",     "required":True,  "label":"Title"},
             {"name":"description", "type":"textarea", "required":True,  "label":"Description"},
+            {"name":"summary",     "type":"text",     "label":"Short summary (a few words, for the homepage)"},
             {"name":"date",        "type":"date",     "label":"Date (leave empty if unknown)"},
             {"name":"status",      "type":"select",   "label":"Status",     "options":["completed","in-progress","archived"]},
             {"name":"category",    "type":"text",     "label":"Category"},
@@ -161,12 +162,13 @@ def list_entries(ctype: str) -> list:
 THEME_FILE = PUBLIC_DIR / "theme.json"
 
 DEFAULT_THEME = {
-    "bg":               "#1a1a1a",
-    "surface":          "#212121",
-    "card":             "#272727",
-    "text":             "#e4e4e7",
-    "muted":            "#a1a1aa",
-    "border":           "#383838",
+    "bg":               "#000000",
+    "surface":          "#141414",
+    "card":             "#141414",
+    "text":             "#EDEDED",
+    "muted":            "#A3A3A3",
+    "border":           "#2C2C2C",
+    "accent":           "#FF4A3D",
     "wallpaper":        "",
     "wallpaperOverlay": 0.75,
 }
@@ -697,6 +699,7 @@ def theme_page(flash: str = "", flash_type: str = "ok"):
       {color_field("text",    "Text")}
       {color_field("muted",   "Muted text")}
       {color_field("border",  "Borders")}
+      {color_field("accent",  "Accent (links, active items)")}
     </div>
     <div>
       <div class="section-label" style="font-size:11px;color:#52525b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Wallpaper</div>
@@ -829,6 +832,7 @@ async def save_theme_route(request: Request):
         "text":             form_dict.get("text", DEFAULT_THEME["text"]),
         "muted":            form_dict.get("muted", DEFAULT_THEME["muted"]),
         "border":           form_dict.get("border", DEFAULT_THEME["border"]),
+        "accent":           form_dict.get("accent", DEFAULT_THEME["accent"]),
         "wallpaper":        form_dict.get("wallpaper", ""),
         "wallpaperOverlay": float(form_dict.get("wallpaperOverlay", 0.75)),
     }

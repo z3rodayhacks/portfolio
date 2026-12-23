@@ -1,0 +1,17 @@
+---
+// Thumbnails that open in the lightbox. The page also needs <Lightbox />.
+interface Props { images: string[]; alt: string }
+const { images, alt } = Astro.props;
+---
+<div class="photos" data-gallery>
+  {images.map((src, i) => (
+    <button type="button" class="bracket" data-full={src} data-alt={alt} aria-label={`Open photo ${i + 1} of ${images.length}`}>
+      <img src={src} alt={alt} loading="lazy" decoding="async" />
+    </button>
+  ))}
+</div>
+<style>
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem; margin: 1.25rem -7px 0; }
+  button { display: block; cursor: zoom-in; }
+  img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+</style>

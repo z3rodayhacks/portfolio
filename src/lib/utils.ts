@@ -48,3 +48,6 @@ export function groupBy<T>(arr: T[], fn: (item: T) => string): Record<string, T[
     return acc;
   }, {});
 }
+
+/** Display names for project status */
+export const STATUS = { completed: 'Completed', 'in-progress': 'In progress', archived: 'Archived' } as const;

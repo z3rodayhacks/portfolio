@@ -1,5 +1,6 @@
 ---
 title: D-AnonV2
+summary: Links Tor services to clearnet sites
 description: D-Anon is a security research tool that deanonymizes Tor hidden services
   by correlating their favicon hashes (MurmurHash3) against a pre-built database
   of clearnet sites and Shodan search results. Built as a CTF and academic project

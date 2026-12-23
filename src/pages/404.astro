@@ -1,36 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/ui/PageHead.astro';
 ---
 
 <BaseLayout title="404 - Page Not Found" description="The page you're looking for doesn't exist." noindex={true}>
-  <div class="min-h-[70vh] flex items-center justify-center px-4 py-16">
-    <div class="max-w-lg w-full text-center">
-      <!-- Terminal -->
-      <div class="terminal mb-8 text-left">
-        <div class="terminal-bar">
-          <span class="terminal-dot bg-zinc-600"></span>
-          <span class="terminal-dot bg-zinc-500"></span>
-          <span class="terminal-dot bg-zinc-400"></span>
-        </div>
-        <div class="p-5 font-mono text-sm space-y-1">
-          <p><span class="text-zinc-300">➜</span><span class="text-muted ml-2">~</span><span class="text-zinc-300 ml-2">curl {Astro.url.pathname}</span></p>
-          <p class="text-red-400">curl: (404) Not Found</p>
-          <p class="text-faint">The requested resource could not be located.</p>
-          <p class="text-muted">Status: 404 <span class="cursor-blink text-muted">_</span></p>
-        </div>
-      </div>
-
-      <h1 class="text-5xl font-bold text-zinc-100 mb-3">404</h1>
-      <p class="text-zinc-400 mb-8">This page doesn't exist or was moved.</p>
-
-      <div class="flex flex-wrap gap-3 justify-center">
-        <a href="/" class="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-900 font-semibold rounded text-sm transition-all">
-          Go Home
-        </a>
-        <a href="/search" class="px-5 py-2.5 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white rounded text-sm font-medium transition-all">
-          Search
-        </a>
-      </div>
-    </div>
+  <div class="wrap">
+    <PageHead title="No signal here" intro="This page doesn’t exist, or it has moved.">
+      <p><a class="link" href="/">Go to the homepage</a> or <a class="link" href="/search">search the site</a>.</p>
+    </PageHead>
   </div>
 </BaseLayout>

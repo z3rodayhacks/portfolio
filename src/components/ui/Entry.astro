@@ -1,0 +1,50 @@
+---
+// One talk or competition: date column on the left, details on the right.
+import Photos from './Photos.astro';
+import { formatDateShort } from '../../lib/utils';
+interface Props {
+  id: string;
+  date: string;
+  title: string;
+  where: string;
+  description: string;
+  result?: string;
+  facts?: [string, string][];
+  links?: { href: string; label: string }[];
+  images?: string[];
+  alt?: string;
+}
+const { id, date, title, where, description, result, facts = [], links = [], images = [], alt = title } = Astro.props;
+---
+<article id={id}>
+  <div class="when">
+    <time datetime={date}>{formatDateShort(date)}</time>
+    {result && <p class:list={{ first: result === '1st place' }}>{result}</p>}
+  </div>
+  <div>
+    <h2>{title}</h2>
+    <p class="where">{where}</p>
+    <p class="text">{description}</p>
+    {facts.length > 0 && <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    {links.length > 0 && (
+      <p class="links">{links.map((l) => <a class="link" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</p>
+    )}
+    <slot />
+    {images.length > 0 && <Photos images={images} alt={alt} />}
+  </div>
+</article>
+<style>
+  article { display: grid; gap: .5rem; padding-block: 2.25rem; border-top: 1px solid var(--color-border); }
+  article:first-child { border-top: 0; padding-top: 0; }
+  .when { color: var(--color-muted); display: flex; gap: 1rem; font-variant-numeric: tabular-nums; }
+  .when .first { color: var(--color-accent); }
+  h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--color-text); text-wrap: balance; }
+  .where { color: var(--color-muted); font-size: .9375rem; }
+  .text { margin-top: .75rem; line-height: 1.6; text-wrap: pretty; white-space: pre-line; }
+  .facts { margin-top: 1rem; }
+  .links { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9375rem; }
+  @media (min-width: 48rem) {
+    article { grid-template-columns: 8rem minmax(0, 1fr); }
+    .when { display: block; padding-top: .1rem; }
+  }
+</style>

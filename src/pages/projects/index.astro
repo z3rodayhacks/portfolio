@@ -1,80 +1,45 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/ui/PageHead.astro';
 import TagFilter from '../../components/ui/TagFilter.astro';
+import Profiler, { type Target } from '../../components/home/Profiler.astro';
 import { getCollection } from 'astro:content';
-import { sortByDate, allTags, formatDate } from '../../lib/utils';
+import { sortByDate, STATUS } from '../../lib/utils';
 
-const allProjects = await getCollection('projects');
-const sorted      = sortByDate(allProjects);
-const tags        = allTags(allProjects);
+const projects = sortByDate(await getCollection('projects'));
+const targets: Target[] = projects.map(({ id, data }) => ({
+  id,
+  title: data.title,
+  image: data.thumbnail,
+  facts: ([
+    ['Type', data.category],
+    ['Built with', data.techStack.join(', ')],
+    ['Status', STATUS[data.status]],
+  ] as [string, string | undefined][]).filter(([, v]) => v) as [string, string][],
+}));
 ---
 
 <BaseLayout title="Projects - Cybersecurity Portfolio" description="Security research projects, tools, and explorations in offensive and defensive security.">
-  <div class="py-16 px-4 sm:px-6">
-    <div class="max-w-7xl mx-auto">
-
-      <!-- Header -->
-      <div class="mb-12">
-        <p class="section-label mb-3">My work</p>
-        <h1 class="text-4xl font-bold text-zinc-100 mb-4">Projects</h1>
-        <p class="text-zinc-400 max-w-2xl">
-          Security research, tools, vulnerability disclosures, and experiments. All projects are
-          for educational or legitimate security purposes.
-        </p>
-      </div>
-
-      <!-- Tag filter -->
-      {tags.length > 0 && <TagFilter tags={tags} baseUrl="/projects" />}
-
-      <!-- Count -->
-      <p data-tag-count="project" class="text-xs text-faint font-mono mb-6">{sorted.length} project{sorted.length !== 1 ? 's' : ''}</p>
-
-      <!-- Grid -->
-      {sorted.length === 0 ? (
-        <div class="text-center py-20 text-faint">
-          <p class="font-mono">No projects yet.</p>
-        </div>
-      ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {sorted.map((project) => (
-            <a href={`/projects/${project.id}`} data-tags={JSON.stringify(project.data.tags)}
-              class="group flex flex-col bg-zinc-900/50 border border-zinc-800 rounded-lg overflow-hidden card-hover">
-              {project.data.thumbnail ? (
-                <div class="h-40 overflow-hidden bg-zinc-900">
-                  <img src={project.data.thumbnail} alt={project.data.title} loading="lazy" decoding="async"
-                    class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
-                </div>
-              ) : (
-                <div class="h-40 bg-zinc-900/80 flex items-center justify-center border-b border-zinc-800">
-                  <span class="font-mono text-faint text-sm">{project.data.category ?? 'Security'}</span>
-                </div>
-              )}
-              <div class="flex-1 flex flex-col p-5">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <h2 class="font-semibold text-zinc-100 group-hover:text-zinc-200 transition-colors leading-tight">
-                    {project.data.title}
-                  </h2>
-                  <span class={`shrink-0 px-2 py-0.5 text-xs font-mono rounded ${
-                    project.data.status === 'completed'   ? 'bg-zinc-700/30 text-zinc-300' :
-                    project.data.status === 'in-progress' ? 'bg-yellow-500/10 text-yellow-400' :
-                                                             'bg-zinc-700/30 text-muted'
-                  }`}>{project.data.status}</span>
-                </div>
-                <p class="text-sm text-muted leading-relaxed flex-1 mb-4">{project.data.description}</p>
-                {project.data.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-1.5 mb-3">
-                    {project.data.tags.slice(0, 4).map((tag) => <span class="tag">{tag}</span>)}
-                  </div>
-                )}
-                <div class="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs text-faint font-mono">
-                  <span>{project.data.date && formatDate(project.data.date, { year: 'numeric', month: 'short' })}</span>
-                  <span class="text-muted group-hover:translate-x-1 transition-transform inline-block">→</span>
-                </div>
-              </div>
-            </a>
+  <div class="wrap">
+    <PageHead title="Projects" intro="Security research, tools and experiments. Everything here is for education or authorised security work." />
+    <div class="with-profiler">
+      <div>
+        <TagFilter items={projects} baseUrl="/projects" />
+        <ul class="rows">
+          {projects.map(({ id, data }) => (
+            <li data-tags={JSON.stringify(data.tags)}>
+              <a href={`/projects/${id}`} data-target={id}>
+                <span class="year">{data.date?.slice(0, 4)}</span>
+                <span>
+                  <span class="title" data-row-end>{data.title}</span>
+                  <span class="note">{data.summary ?? data.category}</span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
-      )}
+        </ul>
+      </div>
+      <div class="side"><Profiler targets={targets} /></div>
     </div>
   </div>
 </BaseLayout>

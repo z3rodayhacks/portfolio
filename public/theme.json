@@ -1,10 +1,11 @@
 {
-  "bg": "#19191F",
-  "surface": "#24242C",
-  "card": "#111116",
-  "text": "#E8E6E3",
-  "muted": "#96949E",
-  "border": "#35333E",
+  "bg": "#000000",
+  "surface": "#141414",
+  "card": "#141414",
+  "text": "#EDEDED",
+  "muted": "#A3A3A3",
+  "border": "#2C2C2C",
+  "accent": "#FF4A3D",
   "wallpaper": "",
   "wallpaperOverlay": 0.7
 }

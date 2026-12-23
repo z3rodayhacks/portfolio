@@ -1,5 +1,6 @@
 ---
 title: BlackSpider - Simple SSH-like Honeypot
+summary: SSH honeypot that records attackers
 description: BlackSpider is a lightweight, async SSH-like honeypot written in Python.
   It offers a fake SSH banner and shell, captures attacker input, stores structured
   events in SQLite and JSON-lines, and is engineered to be ML-ready with command event

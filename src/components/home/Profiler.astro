@@ -1,0 +1,103 @@
+---
+// The panel that "profiles" whatever row is hovered or focused on the homepage.
+export interface Target {
+  id: string;
+  title: string;
+  image?: string;
+  facts: [string, string][];
+}
+interface Props {
+  targets: Target[];
+  /** Show Jashwanth's own profile until a row is picked. Without it the first row is profiled. */
+  self?: boolean;
+}
+const { targets, self = false } = Astro.props;
+
+const me: [string, string][] = [
+  ['Focus', 'Offensive security, malware'],
+  ['Leads', 'OWASP SREC Student Chapter'],
+  ['Studies', 'M.Tech Computer Science'],
+  ['Based in', 'Coimbatore, India'],
+  ['Known for', 'Learnt security before AI'],
+];
+---
+
+<aside class:list={["profiler", { self }]} id="profiler" aria-label="Profile" aria-hidden={self ? undefined : "true"}>
+  <div class="frame" id="profiler-frame">
+    <i></i><i></i><i></i><i></i>
+    <div class="shot">
+    {self && <img data-shot="me" src="/profile/photo.jpg" alt="Jashwanth Raghav" width="415" height="453" class="me" />}
+    {targets.map((t) => t.image && <img data-shot={t.id} src={t.image} alt="" loading="lazy" decoding="async" hidden />)}
+    <p data-shot="none" hidden>No image</p>
+    </div>
+  </div>
+
+  {self && (
+    <div data-profile="me">
+      <dl>{me.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  )}
+  <div aria-hidden="true">
+    {targets.map((t) => (
+      <div data-profile={t.id} hidden>
+        <p class="name" data-decode>{t.title}</p>
+        <dl>{t.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    ))}
+  </div>
+</aside>
+
+<svg class="trace" id="trace" aria-hidden="true"><path pathLength="1" /><circle r="3" /></svg>
+
+<style>
+  .profiler { font-size: .9375rem; line-height: 1.5; }
+  .frame { position: relative; aspect-ratio: 1; padding: 9px; margin-bottom: 1.25rem; }
+  .shot { height: 100%; overflow: hidden; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+  .frame img.me { object-position: top; transform: scale(1.45); transform-origin: 56% 52%; }
+  .frame [hidden] { display: none; }
+  .shot p { height: 100%; display: grid; place-items: center; background: var(--color-surface); color: var(--color-muted); }
+
+  /* Corner brackets: they close in on the picture when a new target locks */
+  .frame i { position: absolute; width: 16px; height: 16px; border: 0 solid var(--color-text); }
+  .frame i:nth-of-type(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; --x: -9px; --y: -9px; }
+  .frame i:nth-of-type(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; --x: 9px; --y: -9px; }
+  .frame i:nth-of-type(3) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; --x: -9px; --y: 9px; }
+  .frame i:nth-of-type(4) { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; --x: 9px; --y: 9px; }
+
+  .name { color: var(--color-text); font-weight: 600; margin-bottom: .25rem; }
+  dl > div { display: grid; grid-template-columns: 5.5rem 1fr; padding: .3rem 0; }
+  dt { color: var(--color-muted); }
+  dd { color: var(--color-text); }
+
+  .trace { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; display: none; }
+  .trace path { fill: none; stroke: var(--color-accent); stroke-width: 1; stroke-dasharray: 1; }
+  .trace circle { fill: var(--color-bg); stroke: var(--color-accent); stroke-width: 1.5; }
+
+  @media (max-width: 63.99rem) {
+    .profiler:not(.self) { display: none; }
+    .profiler.self { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; align-items: start; }
+    .frame { margin: 0; }
+    dl > div { grid-template-columns: 1fr; padding: 0 0 .5rem; line-height: 1.35; }
+    dt { font-size: .8125rem; }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .profiler.self { grid-template-columns: 13rem 1fr; }
+    dl > div { grid-template-columns: 6rem 1fr; }
+    dt { font-size: inherit; }
+  }
+  @media (min-width: 64rem) {
+    .trace.on { display: block; }
+    .locking .frame i { animation: lock .28s cubic-bezier(.2,.8,.2,1); }
+    .trace.draw path { animation: draw .32s ease-out; }
+  }
+  @keyframes lock { from { transform: translate(var(--x), var(--y)); opacity: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .locking .frame i, .trace.draw path { animation: none !important; }
+  }
+</style>
+
+<script>
+  import '../../scripts/profiler';
+</script>

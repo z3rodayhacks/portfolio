@@ -1,5 +1,6 @@
 ---
 title: Malicious Packet Generator
+summary: Labelled attack traffic for IDS training
 description: A tool that generates labelled attack traffic for training and testing
   intrusion detection systems. Built at the Israel–India Global Innovation Hackathon,
   where it helped our team win the Cyber Resilience Track.

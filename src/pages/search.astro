@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { formatDate, readingTime } from '../lib/utils';
+import PageHead from '../components/ui/PageHead.astro';
 
 // Build a search index at build time - static JSON served from the same page
 const projects     = await getCollection('projects');
@@ -28,7 +28,6 @@ const searchIndex = [
     tags: p.data.tags,
     date: p.data.date,
     url: `/blog/${p.id}`,
-    readingTime: readingTime(p.body ?? ''),
   })),
   ...talks.map((t) => ({
     type: 'talk',
@@ -37,7 +36,7 @@ const searchIndex = [
     description: t.data.description,
     tags: t.data.tags,
     date: t.data.date,
-    url: `/talks`,
+    url: `/talks#${t.id}`,
   })),
   ...certs.map((c) => ({
     type: 'certificate',
@@ -55,7 +54,7 @@ const searchIndex = [
     description: `${c.data.event}${c.data.result ? ' - ' + c.data.result : ''}`,
     tags: c.data.tags,
     date: c.data.date,
-    url: `/competitions`,
+    url: `/competitions#${c.id}`,
   })),
 ];
 
@@ -63,59 +62,24 @@ const indexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout title="Search - Cybersecurity Portfolio" description="Search across all projects, blog posts, talks, and certificates.">
-  <div class="py-16 px-4 sm:px-6">
-    <div class="max-w-3xl mx-auto">
-
-      <div class="mb-10">
-        <p class="section-label mb-3">Find anything</p>
-        <h1 class="text-4xl font-bold text-zinc-100 mb-4">Search</h1>
-      </div>
-
-      <!-- Search input -->
-      <div class="relative mb-8">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-        </svg>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search projects, posts, talks…"
-          autofocus
-          class="w-full pl-11 pr-4 py-3 bg-zinc-900 border border-zinc-700 focus:border-zinc-500 rounded-lg text-zinc-100 placeholder:text-faint text-sm outline-none transition-colors font-mono"
-          aria-label="Search"
-        />
-        <kbd class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-faint border border-zinc-700 rounded font-mono">
-          ⌘K
-        </kbd>
-      </div>
-
-      <!-- Filter buttons -->
-      <div class="flex flex-wrap gap-2 mb-6" id="type-filters">
-        {['all', 'project', 'blog', 'talk', 'certificate', 'competition'].map((t) => (
-          <button
-            data-filter={t}
-            class={`tag cursor-pointer ${t === 'all' ? 'active' : ''}`}
-          >
-            {t}
-          </button>
+  <div class="wrap">
+    <PageHead title="Search" />
+    <div class="measure">
+      <input id="search-input" type="search" placeholder="Search projects, posts and talks" autofocus aria-label="Search" />
+      <div class="filter" id="type-filters">
+        {[['all', 'Everything'], ['project', 'Projects'], ['blog', 'Posts'], ['talk', 'Talks'], ['certificate', 'Certificates'], ['competition', 'Competitions']].map(([t, label]) => (
+          <button type="button" data-filter={t} class={t === 'all' ? 'active' : ''}>{label}</button>
         ))}
       </div>
-
-      <!-- Stats -->
-      <p id="search-stats" class="text-xs text-faint font-mono mb-6">
-        {searchIndex.length} items indexed
-      </p>
-
-      <!-- Results -->
-      <div id="search-results" class="flex flex-col gap-3"></div>
-
-      <!-- No results -->
-      <div id="no-results" class="hidden text-center py-12">
-        <p class="text-faint font-mono">No results found.</p>
-      </div>
+      <p id="search-stats" class="filter-note" aria-live="polite"></p>
+      <ul id="search-results" class="rows dated"></ul>
     </div>
   </div>
 </BaseLayout>
+<style>
+  input { width: 100%; padding: .75rem 0; margin-bottom: 1.5rem; background: none; border-bottom: 1px solid var(--color-muted); font-size: 1.125rem; outline-offset: 6px; }
+  input::placeholder { color: var(--color-muted); opacity: 1; }
+</style>
 
 <script is:inline type="application/json" id="search-index" set:html={indexJson} />
 
@@ -126,16 +90,11 @@ const indexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 
   const input   = document.getElementById('search-input');
   const results = document.getElementById('search-results');
-  const noRes   = document.getElementById('no-results');
   const stats   = document.getElementById('search-stats');
   const filters = document.querySelectorAll('[data-filter]');
 
-  const TYPE_COLORS: Record<string, string> = {
-    project:     'bg-zinc-800 text-zinc-300 border-zinc-600/30',
-    blog:        'bg-zinc-800 text-zinc-300 border-zinc-600/30',
-    talk:        'bg-zinc-800 text-zinc-400 border-zinc-600/30',
-    certificate: 'bg-zinc-800 text-zinc-400 border-zinc-600/30',
-  };
+  const TYPE: Record<string, string> = { project: 'Project', blog: 'Post', talk: 'Talk', certificate: 'Certificate', competition: 'Contest' };
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
   function search() {
     const q = query.toLowerCase().trim();
@@ -149,28 +108,14 @@ const indexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
       );
     }
 
-    if (!results || !noRes || !stats) return;
+    if (!results || !stats) return;
 
-    stats.textContent = `${items.length} result${items.length !== 1 ? 's' : ''}`;
-
-    if (items.length === 0) {
-      results.innerHTML = '';
-      noRes.classList.remove('hidden');
-      return;
-    }
-    noRes.classList.add('hidden');
+    stats.textContent = items.length ? `${items.length} result${items.length !== 1 ? 's' : ''}` : 'Nothing found. Try a shorter word.';
     results.innerHTML = items.map((item) => `
-      <a href="${item.url}" class="group flex items-start gap-4 p-4 bg-zinc-900/40 border border-zinc-800 rounded-lg hover:border-zinc-600 transition-all">
-        <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-xs font-mono border ${TYPE_COLORS[item.type] ?? ''}">
-          ${item.type}
-        </span>
-        <div class="min-w-0 flex-1">
-          <h3 class="font-medium text-zinc-100 group-hover:text-zinc-200 transition-colors truncate">${item.title}</h3>
-          <p class="text-sm text-muted mt-0.5 truncate">${item.description}</p>
-          ${item.tags?.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${item.tags.slice(0,4).map((t: string) => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
-        </div>
-      </a>
-    `).join('');
+      <li><a href="${item.url}">
+        <span class="year">${TYPE[item.type]}</span>
+        <span><span class="title">${esc(item.title)}</span><span class="note">${esc(item.description.slice(0, 120))}${item.description.length > 120 ? '…' : ''}</span></span>
+      </a></li>`).join('');
   }
 
   input?.addEventListener('input', (e) => {

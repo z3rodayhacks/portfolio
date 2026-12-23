@@ -1,39 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { sortByDate, formatDate } from '../lib/utils';
+import PageHead from '../components/ui/PageHead.astro';
+import { formatDateShort } from '../lib/utils';
 
 const experience  = await getCollection('experience');
 const sortedExp   = experience.sort((a, b) => b.data.order - a.data.order);
-const allCerts    = await getCollection('certificates');
+
+const more = [
+  { href: '/certificates', label: 'Certificates' },
+  { href: '/competitions', label: 'Competitions' },
+  { href: '/timeline', label: 'Timeline' },
+  { href: '/gallery', label: 'Gallery' },
+];
 
 const skills = [
   {
     category: 'Offensive Security',
-    icon: '⚔',
-    color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
-    dot: 'bg-zinc-500',
     items: ['Penetration Testing', 'Vulnerability Research', 'Exploit Development', 'Source-Code Review', 'CTF', 'OSINT', 'Burp Suite', 'Nmap', 'Nuclei', 'ffuf', 'SQLMap', 'Shodan'],
   },
   {
     category: 'Malware & Forensics',
-    icon: '🦠',
-    color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
-    dot: 'bg-zinc-500',
     items: ['Malware Analysis', 'Reverse Engineering', 'Dark Web Research', 'Incident Response', 'DFIR', 'Ghidra', 'YARA', 'ClamAV', 'MITRE ATT&CK'],
   },
   {
     category: 'Network Security',
-    icon: '🌐',
-    color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
-    dot: 'bg-zinc-500',
     items: ['Network Security', 'Cisco', 'Wireshark', 'IDS/IPS', 'Traffic Analysis', 'Scapy', 'Suricata', 'Wazuh'],
   },
   {
     category: 'Development',
-    icon: '⌨',
-    color: 'text-zinc-300 border-zinc-700/40 bg-zinc-800/30',
-    dot: 'bg-zinc-500',
     items: ['Python', 'C', 'Go', 'Bash', 'SQL', 'JavaScript', 'TypeScript', 'Kotlin', 'Docker', 'Security Tooling', 'Automation'],
   },
 ];
@@ -44,130 +39,83 @@ const skills = [
   description="Jashwanth Raghav R K is a Cybersecurity Researcher and Security Consultant specialising in malware analysis, penetration testing, reverse engineering, and dark web research. OWASP SREC Chairman, IEEE Treasurer, and DCG91422 member based in Coimbatore, India."
   image="/profile/photo.jpg"
 >
-  <div class="py-16 px-4 sm:px-6">
-    <div class="max-w-4xl mx-auto">
-
-      <!-- Header -->
-      <div class="mb-16 animate-fade-up">
-        <p class="section-label mb-3">About me</p>
-        <h1 class="text-4xl font-bold text-zinc-100 mb-6">Background & Experience</h1>
-        <div class="flex flex-col sm:flex-row gap-8 items-start">
-          <div class="sm:w-40 shrink-0">
-            <div class="w-full aspect-square sm:w-40 sm:h-40 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-              <img src="/profile/photo.jpg" alt="Jashwanth Raghav R K — Cybersecurity Researcher and Security Consultant" loading="eager"
-                class="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-          <div class="flex-1">
-            <h2 class="text-xl font-semibold text-zinc-100 mb-1">Jashwanth Raghav R K</h2>
-            <p class="text-zinc-400 font-mono text-sm mb-4">Security Consultant · OWASP SREC Chairman · Ethical Hacker (Cisco)</p>
-            <p class="text-zinc-400 leading-relaxed mb-4">
-              I'm a Cybersecurity Researcher and Security Consultant with a strong passion for
+  <div class="wrap">
+    <div class="top">
+      <PageHead title="About" intro="Security consultant, OWASP SREC chairman and Ethical Hacker (Cisco)." />
+      <div class="photo bracket on"><div><img src="/profile/photo.jpg" alt="Jashwanth Raghav R K" width="415" height="453" /></div></div>
+      <div class="bio">
+        <p>I'm a Cybersecurity Researcher and Security Consultant with a strong passion for
               understanding how complex systems work and how they can be secured. I enjoy building
               security-focused tools, conducting security research, and developing software that
-              solves practical problems.
-            </p>
-            <p class="text-muted leading-relaxed">
-              My interests span offensive security, vulnerability research, malware analysis,
+              solves practical problems.</p>
+        <p>My interests span offensive security, vulnerability research, malware analysis,
               reverse engineering, network security, and automation. I'm particularly fascinated
               by malware internals - studying how malicious software operates to better understand
               detection and defensive strategies. Beyond research, I actively participate in
               hackathons, CTF competitions, and the cybersecurity community as OWASP SREC Chairman,
-              DCG91422 Member, and IEEE Treasurer.
+              DCG91422 Member, and IEEE Treasurer.</p>
+        <p><a class="link" href="/contact">Get in touch</a></p>
+      </div>
+    </div>
+
+    <div class="measure">
+      <section class="section">
+        <h2>Experience</h2>
+        {sortedExp.map(({ data }) => (
+          <div class="item">
+            <p class="when">
+              {data.startDate && `${formatDateShort(data.startDate)} to ${data.current || !data.endDate ? 'now' : formatDateShort(data.endDate)}`}
             </p>
-            <div class="mt-5 flex flex-wrap gap-3">
-              <a href="/contact"
-                class="inline-flex items-center gap-2 px-4 py-2 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white rounded text-sm font-medium transition-all">
-                Get in Touch
-              </a>
+            <div>
+              <h3>{data.title}</h3>
+              {!data.title.includes(data.company) && data.company !== 'Freelance' && <p class="org">{data.company}</p>}
+              <p class="text">{data.description}</p>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Skills -->
-      <section class="mb-16" aria-labelledby="skills-heading">
-        <p class="section-label mb-3">Technical expertise</p>
-        <h2 id="skills-heading" class="text-2xl font-bold text-zinc-100 mb-8">Skills & Tools</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {skills.map(({ category, icon, color, dot, items }) => (
-            <div class={`p-5 border rounded-lg ${color}`}>
-              <div class="flex items-center gap-2 mb-4">
-                <span class="text-lg" aria-hidden="true">{icon}</span>
-                <h3 class="font-mono text-xs font-semibold uppercase tracking-wider">{category}</h3>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                {items.map((skill) => (
-                  <span class="flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900/80 border border-zinc-700/40 rounded text-xs text-zinc-300 font-mono">
-                    <span class={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`}></span>
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        ))}
       </section>
 
-      <!-- Experience -->
-      {sortedExp.length > 0 && (
-        <section class="mb-16" aria-labelledby="exp-heading">
-          <p class="section-label mb-3">Career</p>
-          <h2 id="exp-heading" class="text-2xl font-bold text-zinc-100 mb-8">Work Experience</h2>
-          <div class="flex flex-col gap-4">
-            {sortedExp.map((job) => (
-              <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-2">
-                  <div>
-                    <h3 class="font-semibold text-zinc-100">{job.data.title}</h3>
-                    <p class="text-zinc-300 text-sm">{job.data.company}</p>
-                  </div>
-                  <div class="text-xs font-mono text-faint shrink-0 text-left sm:text-right">
-                    {job.data.startDate && <div>{formatDate(job.data.startDate, { year: 'numeric', month: 'short' })} - {job.data.current ? <span class="text-zinc-300">Present</span> : formatDate(job.data.endDate ?? job.data.startDate, { year: 'numeric', month: 'short' })}</div>}
-                    {job.data.location && <div>{job.data.location}</div>}
-                  </div>
-                </div>
-                <p class="text-sm text-muted">{job.data.description}</p>
-                {job.data.tags.length > 0 && (
-                  <div class="mt-3 flex flex-wrap gap-1.5">
-                    {job.data.tags.map((t) => <span class="tag">{t}</span>)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <!-- Education -->
-      <section class="mb-16" aria-labelledby="edu-heading">
-        <p class="section-label mb-3">Studies</p>
-        <h2 id="edu-heading" class="text-2xl font-bold text-zinc-100 mb-8">Education</h2>
-        <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+      <section class="section">
+        <h2>Education</h2>
+        <div class="item">
+          <p class="when">2024 to 2029</p>
           <div>
-            <h3 class="font-semibold text-zinc-100">M.Tech Integrated, Computer Science & Engineering</h3>
-            <p class="text-zinc-300 text-sm">Sri Ramakrishna Engineering College, Coimbatore</p>
-          </div>
-          <div class="text-xs font-mono text-faint shrink-0 text-left sm:text-right">
-            <div>2024 - 2029 (expected)</div>
-            <div>Third year</div>
+            <h3>M.Tech Integrated, Computer Science & Engineering</h3>
+            <p class="org">Sri Ramakrishna Engineering College, Coimbatore. Third year.</p>
           </div>
         </div>
       </section>
 
-      <!-- CTA -->
-      <div class="p-6 bg-zinc-800/30 border border-zinc-700/40 rounded-lg text-center">
-        <p class="text-zinc-300 mb-4">Interested in working together or learning more about my work?</p>
-        <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/contact" class="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-900 font-semibold rounded text-sm transition-all">
-            Contact Me
-          </a>
-          <a href="/projects" class="px-5 py-2.5 border border-zinc-700 hover:border-zinc-500 text-zinc-300 rounded text-sm font-medium transition-all">
-            View Projects
-          </a>
-        </div>
-      </div>
+      <section class="section">
+        <h2>Skills and tools</h2>
+        {skills.map((s) => (
+          <div class="item">
+            <h3 class="when">{s.category}</h3>
+            <p>{s.items.join(', ')}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="section">
+        <h2>More</h2>
+        <p class="more">{more.map((m) => <a class="link" href={m.href}>{m.label}</a>)}</p>
+      </section>
     </div>
   </div>
 </BaseLayout>
+<style>
+  .top { display: grid; gap: 0 2rem; }
+  .photo { width: 11rem; padding: 9px; margin-bottom: 2rem; }
+  .photo div { overflow: hidden; }
+  .photo img { transform: scale(1.45); transform-origin: 56% 52%; display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.05); }
+  .bio { max-width: 42rem; display: grid; gap: 1rem; line-height: 1.65; }
+  .item { display: grid; gap: .25rem; padding-block: 1rem; line-height: 1.55; }
+  .when, .org { color: var(--color-muted); }
+  .text { margin-top: .5rem; }
+  .more { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  @media (min-width: 48rem) { .item { grid-template-columns: 11rem minmax(0, 1fr); } }
+  @media (min-width: 64rem) {
+    .top { grid-template-columns: minmax(0, 42rem) 15rem; justify-content: space-between; }
+    .photo { width: 100%; grid-column: 2; grid-row: 1 / span 2; margin: 0; align-self: start; }
+  }
+</style>

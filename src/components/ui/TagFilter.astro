@@ -1,17 +1,22 @@
 ---
 interface Props {
-  tags: string[];
+  items: { data: { tags: string[] } }[];
   baseUrl: string;
 }
-const { tags, baseUrl } = Astro.props;
+const { items, baseUrl } = Astro.props;
+// Only offer tags that narrow the list: shared by several items, but not by all
+const count = new Map<string, number>();
+items.forEach((i) => i.data.tags.forEach((t) => count.set(t, (count.get(t) ?? 0) + 1)));
+const tags = [...count].filter(([, n]) => n > 1 && n < items.length).map(([t]) => t).sort();
 ---
 
-<div class="mb-8 flex flex-wrap gap-2 items-center">
-  <a href={baseUrl} data-tag-link="" class="tag active">All</a>
-  {tags.map((tag) => (
-    <a href={`${baseUrl}?tag=${encodeURIComponent(tag)}`} data-tag-link={tag} class="tag">{tag}</a>
-  ))}
-</div>
+{tags.length > 0 && (
+  <nav class="filter" aria-label="Filter by tag">
+    <a href={baseUrl} data-tag-link="" class="active">All</a>
+    {tags.map((tag) => <a href={`${baseUrl}?tag=${encodeURIComponent(tag)}`} data-tag-link={tag}>{tag}</a>)}
+  </nav>
+)}
+<p class="filter-note" data-tag-note hidden></p>
 
 <script>
   import '../../scripts/tag-filter';

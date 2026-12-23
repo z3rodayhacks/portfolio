@@ -9,6 +9,7 @@
     if (t.text)    { root.style.setProperty('--color-text', t.text);   body.style.color = t.text; }
     if (t.muted)   { root.style.setProperty('--color-muted', t.muted); }
     if (t.border)  { root.style.setProperty('--color-border', t.border); }
+    if (t.accent)  { root.style.setProperty('--color-accent', t.accent); }
     if (t.wallpaper) {
       body.style.backgroundImage    = 'url(' + t.wallpaper + ')';
       body.style.backgroundSize     = 'cover';

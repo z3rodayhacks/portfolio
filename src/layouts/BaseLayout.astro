@@ -35,7 +35,7 @@ const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1a1a1a" />
+    <meta name="theme-color" content="#000000" />
     <link rel="canonical" href={canonicalURL} />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
 
@@ -86,7 +86,7 @@ const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
       ]
     })} />
   </head>
-  <body class={`min-h-screen flex flex-col bg-[#1a1a1a] text-zinc-100 ${className}`}>
+  <body class={`min-h-screen flex flex-col bg-bg text-text ${className}`}>
     <!-- External (not inline) so the CSP can forbid inline scripts; first in body so the cached theme applies before paint -->
     <script is:inline src="/theme-init.js"></script>
     <Header />

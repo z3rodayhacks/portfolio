@@ -1,20 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/home/Hero.astro';
-import FeaturedProjects from '../components/home/FeaturedProjects.astro';
-import LatestPosts from '../components/home/LatestPosts.astro';
+import Profiler, { type Target } from '../components/home/Profiler.astro';
 import { getCollection } from 'astro:content';
-import { sortByDate } from '../lib/utils';
+import { sortByDate, STATUS } from '../lib/utils';
 
-const allProjects = await getCollection('projects');
-const allPosts    = await getCollection('blog', ({ data }) => !data.draft);
+const year = (d?: string) => (d ? d.slice(0, 4) : '');
+const monthYear = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 
-const featuredProjects = sortByDate(allProjects.filter((p) => p.data.featured)).slice(0, 3);
-const latestPosts      = sortByDate(allPosts).slice(0, 3);
+const projects = sortByDate((await getCollection('projects')).filter((p) => p.data.featured)).slice(0, 3);
+const wins     = sortByDate((await getCollection('competitions')).filter((c) => c.data.result === 'Winner'));
+const talks    = sortByDate(await getCollection('talks')).slice(0, 3);
 
-const displayProjects = featuredProjects.length > 0
-  ? featuredProjects
-  : sortByDate(allProjects).slice(0, 3);
+const poster = (file?: string) => file?.replace(/\.\w+$/, '.jpg');
+const facts  = (list: [string, string | undefined][]) => list.filter(([, v]) => v) as [string, string][];
+
+const targets: Target[] = [
+  ...projects.map((p) => ({
+    id: `p-${p.id}`,
+    title: p.data.title,
+    image: p.data.thumbnail,
+    facts: facts([
+      ['Type', p.data.category],
+      ['Built with', p.data.techStack.slice(0, 4).join(', ')],
+      ['Status', STATUS[p.data.status]],
+    ]),
+  })),
+  ...wins.map((c) => ({
+    id: `c-${c.id}`,
+    title: c.data.title,
+    image: c.data.thumbnail,
+    facts: facts([['Result', '1st place'], ['Built', c.data.project], ['Team', c.data.team], ['When', monthYear(c.data.date)]]),
+  })),
+  ...talks.map((t) => ({
+    id: `t-${t.id}`,
+    title: t.data.title,
+    image: t.data.thumbnail ?? t.data.images?.[0] ?? poster(t.data.videoFile),
+    facts: facts([['Event', t.data.event], ['Where', t.data.location], ['When', monthYear(t.data.date)]]),
+  })),
+];
+
+const groups = [
+  {
+    title: 'Projects', more: { href: '/projects', label: 'All projects' },
+    rows: projects.map((p) => ({ target: `p-${p.id}`, href: `/projects/${p.id}`, year: year(p.data.date), title: p.data.title.split(' - ')[0], note: p.data.summary ?? p.data.category })),
+  },
+  {
+    title: 'First places', more: { href: '/competitions', label: 'All competitions' },
+    rows: wins.map((c) => ({ target: `c-${c.id}`, href: `/competitions#${c.id}`, year: year(c.data.date), title: c.data.title, note: c.data.project })),
+  },
+  {
+    title: 'Talks', more: { href: '/talks', label: 'All talks' },
+    rows: talks.map((t) => ({ target: `t-${t.id}`, href: `/talks#${t.id}`, year: year(t.data.date), title: t.data.title, note: t.data.event })),
+  },
+];
 ---
 
 <BaseLayout
@@ -22,64 +60,58 @@ const displayProjects = featuredProjects.length > 0
   description="Jashwanth Raghav R K is a Cybersecurity Researcher and Security Consultant specialising in malware analysis, penetration testing, and reverse engineering. OWASP SREC Chairman · CTF Player · IEEE Treasurer · Coimbatore, India."
   image="/profile/photo.jpg"
 >
-  <Hero />
-  {displayProjects.length > 0 && <FeaturedProjects projects={displayProjects} />}
-  {latestPosts.length > 0     && <LatestPosts posts={latestPosts} />}
-
-  <!-- Now / Currently -->
-  <section class="py-16 px-4 sm:px-6 border-t border-zinc-800/40">
-    <div class="max-w-7xl mx-auto">
-      <div class="flex items-end justify-between mb-8">
-        <div>
-          <p class="section-label mb-2">Right now</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100">Currently</h2>
-        </div>
-        <span class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-faint">
-          <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse"></span>
-          live status
-        </span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg">
-          <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider mb-2">Working on</p>
-          <p class="text-zinc-100 font-medium mb-1">Security Research & Tooling</p>
-          <p class="text-sm text-muted">Building security tools, researching vulnerabilities, and growing LIFE 001, an artificial life simulation.</p>
-        </div>
-        <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg">
-          <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider mb-2">Learning</p>
-          <p class="text-zinc-100 font-medium mb-1">Advanced Malware Analysis</p>
-          <p class="text-sm text-muted">Deep-diving into malware internals, unpacking techniques, and anti-analysis evasion methods.</p>
-        </div>
-        <div class="p-5 bg-zinc-900/40 border border-zinc-800 rounded-lg">
-          <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider mb-2">Open to</p>
-          <p class="text-zinc-100 font-medium mb-1">Collaborations & Consulting</p>
-          <p class="text-sm text-muted">Available for security consulting, CTF teaming, speaking engagements, and advisory roles.</p>
-        </div>
-      </div>
+  <div class="page">
+    <div class="intro">
+      <h1><span data-anchor="me">Jashwanth Raghav R K</span></h1>
+      <p>
+        I’m a security researcher in Coimbatore. I take software apart to see how it fails,
+        build tools from what I learn, and teach it to anyone who’ll listen.
+      </p>
     </div>
-  </section>
 
-  <!-- Certificates + Competitions teaser -->
-  <section class="py-16 px-4 sm:px-6 border-t border-zinc-800/40">
-    <div class="max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div class="p-6 bg-zinc-900/40 border border-zinc-800 rounded-lg text-center hover:border-zinc-700 transition-colors">
-          <p class="section-label mb-2">Credentials</p>
-          <h2 class="text-lg font-bold text-zinc-100 mb-2">Certifications</h2>
-          <p class="text-muted text-sm mb-5">Industry-recognised security certifications and course completions.</p>
-          <a href="/certificates" class="inline-flex items-center gap-2 px-4 py-2 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-zinc-200 rounded text-sm font-medium transition-all">
-            View Certificates →
-          </a>
-        </div>
-        <div class="p-6 bg-zinc-900/40 border border-zinc-800 rounded-lg text-center hover:border-zinc-700 transition-colors">
-          <p class="section-label mb-2">Competing</p>
-          <h2 class="text-lg font-bold text-zinc-100 mb-2">Competitions</h2>
-          <p class="text-muted text-sm mb-5">Hackathons, CTFs, and cybersecurity challenges.</p>
-          <a href="/competitions" class="inline-flex items-center gap-2 px-4 py-2 border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-zinc-200 rounded text-sm font-medium transition-all">
-            View Competitions →
-          </a>
-        </div>
-      </div>
+    <div class="side"><Profiler targets={targets} self /></div>
+
+    <div class="lists">
+      {groups.map((g) => (
+        <section>
+          <h2>{g.title}</h2>
+          <ul class="rows">
+            {g.rows.map((r) => (
+              <li>
+                <a href={r.href} data-target={r.target}>
+                  <span class="year">{r.year}</span>
+                  <span>
+                    <span class="title" data-row-end>{r.title}</span>
+                    {r.note && <span class="note">{r.note}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="more" href={g.more.href}>{g.more.label}</a>
+        </section>
+      ))}
     </div>
-  </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .page {
+    max-width: 68rem; margin: 0 auto; padding: 3.5rem 1.25rem 0;
+    display: grid; gap: 3rem;
+  }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); line-height: 1.1; font-weight: 600; letter-spacing: -.025em; color: var(--color-text); text-wrap: balance; }
+  .intro p { margin-top: 1.25rem; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
+
+  .lists { display: grid; gap: 3.25rem; }
+  h2 { font-size: 1.125rem; font-weight: 600; color: var(--color-text); margin-bottom: .5rem; }
+  .more { display: inline-block; margin: .6rem 0 0 3.5rem; color: var(--color-muted); font-size: .9375rem; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: .3em; transition: color .15s; }
+  .more:hover { color: var(--color-accent); }
+
+  @media (min-width: 40rem) { .page { padding-inline: 2rem; } }
+  @media (min-width: 64rem) {
+    .page { grid-template-columns: minmax(0, 36rem) 19rem; justify-content: space-between; column-gap: 5rem; row-gap: 4.5rem; padding-top: 5rem; }
+    .side { grid-column: 2; grid-row: 1 / span 2; }
+    .side > :global(.profiler) { position: sticky; top: 6rem; }
+  }
+</style>

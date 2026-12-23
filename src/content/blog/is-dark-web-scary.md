@@ -2,7 +2,7 @@
 title: Is Dark Web Scary??
 description: The Dark Web isn't the scary, mysterious place it's often portrayed as.
   My curiosity about online anonymity led me from VPNs and proxy chains to exploring
-  Tor (The Onion Router), where I discovered that privacy is about far more than hidingit’s
+  Tor (The Onion Router), where I discovered that privacy is about far more than hiding; it’s
   about protecting journalists, researchers, whistleblowers, and anyone who values
   digital freedom. Contrary to popular belief, the internet isn't just the "dark web";
   it consists of the Surface Web, the Deep Web (everyday private content like banking
@@ -12,7 +12,7 @@ description: The Dark Web isn't the scary, mysterious place it's often portrayed
   who you are and where you're going. While the Dark Web does host illegal activity,
   it also provides a critical platform for legitimate privacy, censorship circumvention,
   and security research. Behind the Hollywood myths of secret hacker networks is a
-  global community of volunteers keeping this infrastructure aliveincluding privacy
+  global community of volunteers keeping this infrastructure alive, including privacy
   enthusiasts, cybersecurity researchers, and everyday people running Tor relays.
   Understanding the technology, rather than fearing it, is what truly matters in cybersecurity.
 date: '2026-06-05'
