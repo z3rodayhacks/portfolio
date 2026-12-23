@@ -43,6 +43,8 @@ const talks = defineCollection({
     location: z.string().optional(),
     slides: z.string().url().optional(),
     video: z.string().url().optional(),
+    // Self-hosted video, e.g. "/videos/talks/x.mp4". A .jpg with the same name is its poster
+    videoFile: z.string().startsWith('/').optional(),
     linkedin: z.string().url().optional(),
     images: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),

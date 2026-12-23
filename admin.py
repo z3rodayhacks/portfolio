@@ -54,6 +54,7 @@ TYPES = {
             {"name":"linkedin",    "type":"text",     "label":"LinkedIn Post URL"},
             {"name":"slides",      "type":"text",     "label":"Slides URL"},
             {"name":"video",       "type":"text",     "label":"YouTube URL"},
+            {"name":"videoFile",   "type":"text",     "label":"Video file on this site (e.g. /videos/talks/x.mp4)"},
             {"name":"thumbnail",   "type":"image",    "label":"Thumbnail", "folder":"images/talks"},
             {"name":"tags",        "type":"tags",     "label":"Tags (comma-separated)"},
             {"name":"featured",    "type":"checkbox", "label":"Featured"},
